@@ -1,17 +1,42 @@
-# Allsky runtime preview — 0.0.28
+# Allsky for Home Assistant — 0.0.31
 
-Experimental ARM64 Home Assistant OS app using a prebuilt container. No compilation on the Raspberry Pi is required. This app is independent of Allsky Team.
+Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
-## First start
+## New installation
 
-Keep Protection Mode enabled. Leave camera_setup, capture_enabled, mqtt_enabled and presentation_enabled disabled. Start manually and check the Ingress Web UI and log. For an intentional USB ZWO test, stop any other app using that camera, enter site coordinates privately, enable camera_setup with capture_enabled false, restart, and inspect camera configuration. Then disable camera_setup, enable capture_enabled and restart. Stop on errors. Do not increase permissions as a workaround.
+1. Connect the supported USB ZWO camera and stop any other app using it.
+2. Start this app and open its Web UI in Home Assistant.
+3. In the first-start wizard choose the detected camera, enter latitude and longitude (decimal dot or comma), and confirm start. Original Allsky scripts create the camera configuration. The choice to capture persists across app restarts.
+4. Open **Original Allsky WebUI** from Control Deck for Live View, camera settings, the image archive, Overlay Editor, Module Manager and Highcharts charts.
 
-MQTT is optional; use a dedicated authenticated broker account and a unique topic, preferably with TLS. Presentation port 8100 is unmapped by default. Never expose the private administrative UI directly to the Internet.
+Existing configured installations retain their configuration and current capture options. For the manual fallback, enter coordinates in the HA app options and set capture_enabled=true. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
 
-## Updates and local migration
+## Original settings, overlays and charts
 
-Use normal HA app updates. Stop and create a cold backup before an update. The repository app and a manually installed local app have different Supervisor IDs and separate storage/options. Do not uninstall the local app or assume automatic transfer. Do not run both apps with the same camera or MQTT identity. A migration rehearsal exists, but actual Supervisor migration is not verified.
+The original settings form saves native settings. Its restart checkbox and the original start/stop controls address the app-local camera worker; they do not manage the HA host. Capture must already have been enabled by the wizard or app options. The original overlay and chart handlers persist their configuration. Original Module Manager edits the native processing flows.
 
-## Limits
+The Control Deck's older restricted draft editor remains separate. For native overlay editing use **Original Allsky WebUI → Overlay Editor**. Highcharts is included for the original Chart Manager.
 
-USB ZWO acquisition was tested on a dedicated HAOS lab with an earlier candidate; this exact version passed container CI but still requires physical acceptance. CSI HQ camera, full native administration, analytics, graphical overlay activation, night products and actual HAOS backup/restore remain under development or unverified. Text draft saving is supported on the audited generic user template. Highcharts is not included in this test image. Liberation replacements are used for legacy Microsoft font names; Webdings is unsupported.
+## Home Assistant entities via MQTT
+
+Use **Original Allsky WebUI → Module Manager → Publish Data to Redis/MQTT/REST/influxDB**. Set the MQTT broker, port, authentication and TLS as appropriate; enable MQTT and HA Discovery. Select native variables under **Extra data to export** and add Publish Data to the intended processing flow, after the modules producing those variables. Enable Star Count/Clear Sky in the night flow to obtain their results.
+
+Home Assistant must have its MQTT integration connected to the same broker. Native Publish Data emits sensor/binary_sensor discovery and values. The default installation identity persists across container replacements. An explicit device ID overrides it. The original module does not publish an image entity or a separate availability topic.
+
+Leave the HA option mqtt_enabled=false when configuring native flows. The older mqtt_enabled mode is a separate convenience configuration; disable it and restart before editing native Publish Data flows. Do not mix the two modes.
+
+## Updates
+
+Update through the Home Assistant app store, not Allsky's host installer/updater. Stop the app and create a backup before updating. Restart after the update and open the Web UI. The existing allsky_runtime slug and persistent data paths are unchanged. Installing this repository app alongside an older local app creates separate storage; automatic transfer between their Supervisor IDs is not implemented. Do not run both with the same camera or MQTT identity.
+
+## Optional presentation
+
+Presentation port 8100 is unmapped by default. presentation_enabled and an explicit presentation_proxy_ip enable the existing read-only reverse-proxy presentation. presentation_sky_enabled optionally includes native star/clear-sky results. Administrative access remains through authenticated HA Ingress.
+
+## Scope
+
+This version targets USB ZWO cameras on aarch64 HAOS. The wizard supports selecting among detected cameras; changing an already configured camera, CSI cameras, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+
+Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
+
+Liberation fonts retain legacy font names for compatibility; appearance can differ. Existing user fonts are preserved. Upstream and third-party notices remain applicable.

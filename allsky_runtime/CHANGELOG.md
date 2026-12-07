@@ -1,9 +1,56 @@
 # Changelog
 
-## 0.0.28
+## 0.0.31
 
-- Initial prebuilt ARM64 distribution candidate.
-- Original ZWO acquisition and processing, private Ingress dashboard, native archive and selected settings/module operations.
-- Original Overlay Editor preview and restricted text drafts.
-- Original Highcharts analytics not yet included; full overlay activation and CSI not yet supported.
-- CI-tested image; physical store installation pending.
+- Graphical first-start wizard: detect/select USB ZWO camera, enter coordinates, provision using original Allsky scripts, persist capture consent.
+- Original Allsky WebUI through authenticated HA Ingress, including Highcharts.
+- Native camera-settings save and app-local capture start/stop/restart with original CSRF validation.
+- Original Overlay Editor, Module Manager and chart configuration writes; preserved persistent configuration.
+- Original Publish Data configuration and variable selection for MQTT Discovery; stable device identity across container replacements.
+- Retain the existing slug, protected execution and optional read-only presentation. CSI and host OS administration remain outside this release.
+
+## 0.0.30 (candidate)
+
+- Single-step first-camera setup: enter coordinates and enable capture once; native provisioning automatically precedes capture. Existing setup-only mode remains optional.
+- First-start instructions in private Control Deck; no automatic capture without explicit opt-in.
+- Decimal comma coordinates, HTML MIME and direct archive link.
+
+- Optional public native Star Count and Clear Sky panel, independently disabled by default.
+- Typed allowlist, stale/invalid output suppression and no administrative links; no public archive or settings access.
+- Separate trusted-proxy HTTP acceptance and negative tests; physical deployment not authorized.
+
+## 0.0.29 (CI #67 passed)
+
+- Persist supported original text-field position, top-left position, rotation, font size, opacity, fill and stroke alongside literal labels. Bound values and preserve all other native source properties. Active template remains untouched; image management and activation remain open.
+- HTTP tests cover invalid geometry, valid layout, source isolation and restart persistence.
+
+## 0.0.28 (CI #66 passed)
+
+- Exclude unused upstream Highcharts from the final image at build time, guarded by pinned tree and native editor manifest checks. Original upstream analytics UI is not included in this candidate; existing sky telemetry and native processing retained.
+
+## 0.0.27 (CI #62 passed)
+
+- Build-time substitution of pinned Microsoft system fonts with Debian Liberation 2; retain legacy font names for template compatibility. Webdings unsupported, approximate alternatives for other non-equivalent families.
+- Include Liberation and HA-Allsky license notices; existing persistent user font files are untouched.
+- Verify original source inventory, HTTP font bytes and native Pillow font loading. No public image publication yet.
+
+## 0.0.26 (CI #59–61 passed)
+
+- Private original editor save for literal text drafts only; native source and active settings unchanged.
+- Optimistic revision check, CSRF, private durable storage and restart persistence test.
+- Layout, image uploads and restart-time activation of draft contents remain unsupported.
+
+## 0.0.25 (CI #58 passed)
+
+- Build original Overlay Editor markup and manifest-selected JS/CSS within the self-contained app context; private read-only preview using explicit day/night selection.
+- Native AJAX read routes for template/config, original field catalog and audited Arial font. No save, upload, deletion or runtime activation through the editor yet.
+- Verify exact packaged bytes, HTTP access and denial of administrative routes; hardware and integrated browser acceptance still pending.
+
+## 0.0.24
+
+- Private native overlay template catalog and configuration bundle reads; strict template and ingress checks.
+- Staged selection with restart-time application; original capture settings preserved.
+- Existing native archive, selected settings, module editing and MQTT integration retained.
+- Source-only ARM64 runtime candidate CI [#55](https://github.com/Z0472/ha-allsky/actions/runs/47803222965) passed. Full native editor and physical acceptance remain open.
+
+Store documentation and metadata checks are development-only additions; no new runtime version or release has been authorized.
