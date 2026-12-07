@@ -1,0 +1,52 @@
+name: Allsky runtime preview
+version: "0.0.28"
+slug: allsky_runtime
+url: https://github.com/Z0472/Allsky-ha-addon
+description: Experimental native ZWO acquisition candidate; manual setup and capture opt-in
+stage: experimental
+arch:
+  - aarch64
+startup: application
+boot: manual
+init: false
+timeout: 30
+ingress: true
+ingress_port: 8099
+ports:
+  8100/tcp: null
+ports_description:
+  8100/tcp: Read-only presentation (trusted reverse proxy only)
+panel_admin: true
+panel_icon: mdi:telescope
+usb: true
+udev: true
+backup: cold
+options:
+  camera_setup: false
+  capture_enabled: false
+  latitude: ""
+  longitude: ""
+  presentation_enabled: false
+  presentation_proxy_ip: ""
+  mqtt_enabled: false
+  mqtt_host: ""
+  mqtt_port: 8883
+  mqtt_tls: true
+  mqtt_topic: allsky/ha-lab
+  mqtt_username: ""
+  mqtt_password: ""
+schema:
+  camera_setup: bool
+  capture_enabled: bool
+  latitude: str
+  longitude: str
+  presentation_enabled: bool
+  presentation_proxy_ip: str
+  mqtt_enabled: bool
+  mqtt_host: str
+  mqtt_port: int(1,65535)
+  mqtt_tls: bool
+  mqtt_topic: str
+  mqtt_username: str
+  mqtt_password: password
+image: ghcr.io/z0472/allsky-ha-addon-{arch}
