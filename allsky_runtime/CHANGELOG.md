@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.32
+
+- Fix the original Module Manager Test Module action through authenticated HA Ingress.
+- Run the native test flow as the existing unprivileged container user, with a timeout and serialized temporary files.
+- Return a readable error when an Ingress request is rejected.
+- Add HTTP-to-MQTT acceptance using the real native flow runner, saved credentials and an isolated authenticated broker.
+
 ## 0.0.31
 
 - Graphical first-start wizard: detect/select USB ZWO camera, enter coordinates, provision using original Allsky scripts, persist capture consent.

@@ -16,8 +16,8 @@ jobs:
         run: |
           set -euo pipefail
           export DOCKER_CONFIG="$(mktemp -d)"
-          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.31
+          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.32
           docker pull "$image"
           test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
-          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:af3a04ea798e3b79df49d409868aae84ca5193a91e4121e522aa0d1ff80f5970'
+          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:7a8ba5e8d59e31cad2faf7eb563cf50816400484ae25bbcfa2a71d8466632a78'
           docker run --rm --network none --entrypoint /bin/bash "$image" -ec 'test -x /opt/upstream/bin/capture_ZWO; test -f /opt/upstream/html/js/highcharts/code/highcharts.js; test -f /opt/allsky/modules/allsky_publishdata.py'

@@ -1,4 +1,4 @@
-# Allsky for Home Assistant — 0.0.31
+# Allsky for Home Assistant — 0.0.32
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
@@ -24,6 +24,14 @@ Use **Original Allsky WebUI → Module Manager → Publish Data to Redis/MQTT/RE
 Home Assistant must have its MQTT integration connected to the same broker. Native Publish Data emits sensor/binary_sensor discovery and values. The default installation identity persists across container replacements. An explicit device ID overrides it. The original module does not publish an image entity or a separate availability topic.
 
 Leave the HA option mqtt_enabled=false when configuring native flows. The older mqtt_enabled mode is a separate convenience configuration; disable it and restart before editing native Publish Data flows. Do not mix the two modes.
+
+Save the module dialog and then save the complete flow in the Module Manager toolbar. Daytime and Nighttime Configuration are separate saved flows; capture runs the flow matching its current day/night mode. The Day/Night buttons beside Test Module select only the test context.
+
+In 0.0.32 the native Test Module action runs the installed Allsky test flow as the same unprivileged user as capture. Tests are serialized and limited to 30 seconds; rejected requests display an error. Publish Data tests can send real MQTT messages.
+
+A broker can run on another Home Assistant machine. Use its LAN address and MQTT credentials. The standard Mosquitto app accepts Home Assistant users as well as local broker accounts, so a separate non-administrator account can be created on the broker's Home Assistant without changing existing credentials.
+
+For the official Mosquitto app on the same Home Assistant machine, use MQTT Host `core-mosquitto`, port `1883` and SSL off for the internal non-TLS listener. Create a dedicated login in the broker's Logins options or use an account on that Home Assistant. Enter the same credentials in Publish Data and connect Home Assistant's MQTT integration to this broker. Do not use `localhost`, which would address the Allsky container itself.
 
 ## Updates
 
