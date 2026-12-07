@@ -1,0 +1,22 @@
+name: Verify public ARM64 image
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verify-image.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Pull public image without credentials
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.28
+          docker pull "$image"
+          test "$(docker image inspect -f '{{.Id}}' "$image")" = sha256:27acce8e5cabaccd5634f03e4a55a3d74f8187dd20c66bb1972f0c952d34e7de
+          test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
+          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:7aed64f8bde2db336df4a68362563a3c85203600933cc6a4ea95df515b281ea5'
