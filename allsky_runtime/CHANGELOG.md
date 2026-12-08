@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.33
+
+- Complete native first-camera provisioning with verified `lastchanged`, camera and location metadata without overwriting existing configuration.
+- Wait for a fresh successful ZWO SDK exposure read before completing the first-start wizard; report early process exit as failure, not success.
+- Regression tests cover fresh upstream bootstrap with simulated hardware, hardlinks, configuration preservation and early failure. Physical camera acceptance is pending.
+
 ## 0.0.32
 
 - Fix the original Module Manager Test Module action through authenticated HA Ingress.

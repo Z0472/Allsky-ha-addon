@@ -1,4 +1,4 @@
-# Allsky for Home Assistant — 0.0.32
+# Allsky for Home Assistant — 0.0.33
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
@@ -6,7 +6,7 @@ Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky
 
 1. Connect the supported USB ZWO camera and stop any other app using it.
 2. Start this app and open its Web UI in Home Assistant.
-3. In the first-start wizard choose the detected camera, enter latitude and longitude (decimal dot or comma), and confirm start. Original Allsky scripts create the camera configuration. The choice to capture persists across app restarts.
+3. In the first-start wizard choose the detected camera, enter latitude and longitude (decimal dot or comma), and confirm start. Original Allsky scripts create the camera configuration. The choice to capture persists across app restarts. Wait for the first successful exposure before the wizard redirects; long exposures can take time. If capture exits early the wizard reports failure instead of completion. The native default diagnostic log level (1) is required for readiness confirmation; disabling native logging can prevent that confirmation.
 4. Open **Original Allsky WebUI** from Control Deck for Live View, camera settings, the image archive, Overlay Editor, Module Manager and Highcharts charts.
 
 Existing configured installations retain their configuration and current capture options. For the manual fallback, enter coordinates in the HA app options and set capture_enabled=true. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
@@ -45,6 +45,6 @@ Presentation port 8100 is unmapped by default. presentation_enabled and an expli
 
 This version targets USB ZWO cameras on aarch64 HAOS. The wizard supports selecting among detected cameras; changing an already configured camera, CSI cameras, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
-Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
+Fresh native provisioning is tested with the original bootstrap scripts and simulated SDK inventory, including required `lastchanged` metadata, coordinates and configuration persistence. Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 
 Liberation fonts retain legacy font names for compatibility; appearance can differ. Existing user fonts are preserved. Upstream and third-party notices remain applicable.
