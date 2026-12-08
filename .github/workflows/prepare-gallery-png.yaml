@@ -1,0 +1,61 @@
+name: Prepare PNG gallery
+on:
+  push:
+    branches: ['fix/gallery-png']
+    paths: ['.github/workflows/prepare-gallery-png.yaml']
+permissions:
+  contents: write
+jobs:
+  convert:
+    if: github.ref == 'refs/heads/fix/gallery-png'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert the seven previously published screenshots without changing pixels
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if ! python3 -c 'from PIL import Image, ImageChops'; then
+            python3 -m venv "$RUNNER_TEMP/gallery-venv"
+            source "$RUNNER_TEMP/gallery-venv/bin/activate"
+            python -m pip install 'Pillow==11.3.0'
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageChops
+          import re
+          names = ['ha-mqtt-entities', 'native-live-view', 'native-module-manager', 'ha-addon-running', 'ha-control-deck', 'ha-runtime-status', 'public-presentation']
+          directory = Path('screenshots')
+          assert {p.stem for p in directory.glob('*.webp')} == set(names)
+          for name in names:
+              source = directory / (name + '.webp')
+              target = directory / (name + '.png')
+              assert not target.exists()
+              with Image.open(source) as image:
+                  assert image.format == 'WEBP'
+                  pixels = image.convert('RGB')
+              pixels.save(target, format='PNG', optimize=True)
+              with Image.open(target) as converted:
+                  assert converted.format == 'PNG'
+                  assert converted.size == pixels.size
+                  assert ImageChops.difference(pixels, converted.convert('RGB')).getbbox() is None
+              print(f'{target}: {pixels.size}, decoded pixels verified')
+          readme = Path('README.md')
+          old = readme.read_text(encoding='utf-8')
+          pattern = r'\[!\[([^\]\n]+)\]\(https://raw\.githubusercontent\.com/Z0472/Allsky-ha-addon/[0-9a-f]{40}/screenshots/([a-z-]+)\.webp\)\]\(https://github\.com/Z0472/Allsky-ha-addon/blob/[0-9a-f]{40}/screenshots/\2\.webp\)'
+          new, count = re.subn(pattern, lambda m: f'![{m[1]}](screenshots/{m[2]}.png)', old)
+          assert count == len(names)
+          new, count = re.subn(r'\[Browse all seven original screenshots\]\([^\n)]+\)', '[Browse all screenshots](screenshots/)', new)
+          assert count == 1
+          assert all(f'(screenshots/{name}.png)' in new for name in names)
+          readme.write_text(new, encoding='utf-8')
+          for name in names:
+              (directory / (name + '.webp')).unlink()
+          PY
+          git add -- README.md screenshots
+          git diff --cached --stat
+          git diff --cached --name-only | python3 -c 'import sys; p=set(sys.stdin.read().splitlines()); assert len(p)==15 and "README.md" in p and all(x=="README.md" or x.startswith("screenshots/") for x in p)'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Convert physical lab gallery to PNG'
+          git push origin HEAD:refs/heads/fix/gallery-png
