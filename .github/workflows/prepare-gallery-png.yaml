@@ -1,4 +1,4 @@
-name: Verify public PNG gallery delivery
+name: Check actual public GitHub README rendering
 on:
   push:
     branches: ['fix/gallery-png']
@@ -6,22 +6,54 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Fetch all published screenshots anonymously and check actual PNG responses
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" playwright@1.51.1
+          google-chrome --version
+      - name: Open real public repository README in anonymous Chrome
         env:
           REF: f1961febd6cab8f307eb857ec5b373f4162e4c81
         run: |
-          set -Eeuo pipefail
-          base="https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/$REF"
-          tmp="$(mktemp -d)"
-          for name in ha-mqtt-entities native-live-view native-module-manager ha-addon-running ha-control-deck ha-runtime-status public-presentation; do
-            media_type="$(curl --fail --silent --show-error --location --retry 2 --max-time 25 -o "$tmp/$name.png" -w '%{content_type}' "$base/screenshots/$name.png")"
-            [[ "$media_type" == image/png* ]]
-            python3 -c 'from pathlib import Path; import sys; p=Path(sys.argv[1]); data=p.read_bytes(); assert data.startswith(b"\x89PNG\r\n\x1a\n") and len(data)>10000; print(p.name, len(data), "PNG")' "$tmp/$name.png"
-          done
-          curl --fail --silent --show-error --location --retry 2 --max-time 25 "$base/README.md" -o "$tmp/README.md"
-          for image in "$tmp"/*.png; do grep -F "(screenshots/$(basename "$image"))" "$tmp/README.md"; done
-          echo "Seven anonymous PNG HTTP downloads and README references verified." >> "$GITHUB_STEP_SUMMARY"
+          cat > "$RUNNER_TEMP/browser/check.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            const page=await browser.newPage({viewport:{width:1440,height:1000}});
+            const names=['ha-mqtt-entities','native-live-view','native-module-manager','ha-addon-running','ha-control-deck','ha-runtime-status','public-presentation'];
+            page.on('response', r=>{if(names.some(n=>r.url().includes(n+'.png'))) console.log('HTTP',r.status(),r.url(),r.headers()['content-type']);});
+            page.on('requestfailed', r=>{if(r.resourceType()==='image') console.log('IMAGE FAIL',r.url(),r.failure());});
+            const response=await page.goto('https://github.com/Z0472/Allsky-ha-addon',{waitUntil:'domcontentloaded',timeout:60000});
+            console.log('DOCUMENT',response.status(),page.url());
+            const heading=page.getByRole('heading',{name:'Screenshots — physical HAOS lab',exact:true});
+            await heading.waitFor({timeout:30000});
+            await heading.scrollIntoViewIfNeeded();
+            await page.locator('summary').filter({hasText:'More screenshots — HA app'}).click();
+            const images=page.locator('article img').filter({hasNotText:'nonexistent-text'});
+            const found=await page.evaluate(()=>[...document.querySelectorAll('img')].filter(x=>['Home Assistant MQTT Discovery and actual Allsky sensor values','Original Allsky Live View inside Home Assistant','Original Allsky Module Manager inside HAOS','HA-Allsky 0.0.33 running as a Home Assistant app','Allsky Control Deck showing live capture and camera telemetry','HA-Allsky 0.0.33 runtime status','Read-only Allsky presentation and live camera telemetry'].includes(x.alt)).map(x=>({alt:x.alt,src:x.src})));
+            console.log('RENDERED IMAGE ELEMENTS',JSON.stringify(found,null,2));
+            if(found.length!==7) throw Error('Expected seven README image elements');
+            for(const item of found){
+              const img=page.getByAltText(item.alt,{exact:true});
+              await img.scrollIntoViewIfNeeded();
+              await img.evaluate(x=>x.decode()).catch(e=>console.log('DECODE FAIL',item.alt,String(e)));
+            }
+            const result=await page.evaluate(alts=>[...document.querySelectorAll('img')].filter(x=>alts.includes(x.alt)).map(x=>({alt:x.alt,src:x.currentSrc,width:x.naturalWidth,height:x.naturalHeight,complete:x.complete})),found.map(x=>x.alt));
+            console.log('BROWSER RESULT',JSON.stringify(result,null,2));
+            await heading.scrollIntoViewIfNeeded();
+            await page.screenshot({path:process.env.RUNNER_TEMP+'/github-gallery.png'});
+            await browser.close();
+            if(result.length!==7||result.some(x=>!x.complete||x.width<100||x.height<100))throw Error('README browser image rendering failed');
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JS
+          node "$RUNNER_TEMP/browser/check.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anonymous-github-gallery
+          path: ${{ runner.temp }}/github-gallery.png
+          retention-days: 1
+          if-no-files-found: warn
