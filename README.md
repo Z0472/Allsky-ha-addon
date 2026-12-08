@@ -2,6 +2,11 @@
 
 Unofficial experimental integration of [Allsky](https://github.com/AllskyTeam/allsky) into Home Assistant OS. Allsky was originally created by Thomas Jacquin and is maintained by Allsky Team.
 
+## Camera support
+
+- **USB ZWO** — Capture is available in the published **0.0.34** app for ARM64 Home Assistant OS. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4.
+- **Raspberry Pi HQ Camera (IMX477, CSI)** — The experimental ARM64 build runs the original Allsky `capture_RPi` with `rpicam-still` and `libcamera`. The tests verify the IMX477 tuning file and the exposure and gain controls reported for a simulated camera. The first image from a physical HQ camera and confirmation that exposure and gain respond on a Pi 4 running HAOS are still pending. The CSI build is separate from the published app.
+
 ## Install or update
 
 Version **0.0.34** is available as a prebuilt ARM64 image. It passed container CI and an anonymous registry pull.
@@ -19,7 +24,7 @@ Version 0.0.32 fixes **Test Module** in the original Module Manager, including r
 
 Includes the original Allsky WebUI, camera settings, Overlay Editor, Module Manager, Highcharts and native Publish Data MQTT Discovery. See [documentation](allsky_runtime/DOCS.md) for first start, MQTT, updates and limits.
 
-USB ZWO on aarch64 HAOS; CSI and host OS administration are outside this release. This exact version still needs physical acceptance on your hardware. The separate public presentation remains read-only; full external administration is not enabled by updating this app.
+Host OS administration is outside the scope of this app. This release still needs physical acceptance on your hardware. The separate public presentation remains read-only; full external administration is not enabled by updating this app.
 
 ## Screenshots — physical HAOS lab
 

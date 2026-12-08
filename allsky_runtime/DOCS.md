@@ -57,7 +57,7 @@ Presentation port 8100 is unmapped by default. presentation_enabled and an expli
 
 ## Scope
 
-This version targets USB ZWO cameras on aarch64 HAOS. The wizard supports selecting among detected cameras; changing an already configured camera, CSI cameras, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+Version 0.0.34 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. Changing an already configured camera, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
 Fresh native provisioning is tested with the original bootstrap scripts and simulated SDK inventory, including required `lastchanged` metadata, coordinates and configuration persistence. Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 
