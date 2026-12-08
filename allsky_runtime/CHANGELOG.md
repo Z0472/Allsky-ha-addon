@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.37
+
+- Restore **Camera Type → Refresh** in the original Allsky WebUI for an existing USB ZWO installation. The app reads the connected cameras again when you save.
+- Select a connected ZWO with **Camera Model** and save to use its native Allsky profile. Check **Last Frame** in Control Deck for the first new exposure.
+
 ## 0.0.36
 
 - Fix the app's capture supervisor rejecting valid Allsky hemisphere coordinates on restart. First-camera setup now saves the location in the same format.

@@ -1,4 +1,4 @@
-# Allsky for Home Assistant — 0.0.36
+# Allsky for Home Assistant — 0.0.37
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
@@ -43,7 +43,13 @@ Existing configured installations retain their configuration and current capture
 
 ## Changing the camera after initial setup
 
-In **0.0.36**, **Camera setup** selects a USB ZWO camera during first-time setup. Once a configuration exists, the wizard keeps the saved selection. This release has no supported control for switching to a different camera model or camera number. The **Camera settings** link lets you adjust acquisition settings for the selected camera.
+Open **Original Allsky WebUI → Settings → Allsky Settings**. After connecting or disconnecting a USB ZWO camera, select **Refresh** under **Camera Type**. Leave **Restart Allsky after saving changes, if needed?** checked and click **Save changes**. Submit the camera change on its own.
+
+Refresh keeps the current model when it is still connected. If you replace it with a single different USB ZWO, check the new **Camera Model** after the refresh. With several different ZWO models connected, choose the one you want under **Camera Model** and save again. Verify a new image under **Open Allsky Control Deck → Last Frame**. If you deliberately clear the restart checkbox, use **Manage Allsky → Start** when you are ready to resume capture. If the same model is connected twice, disconnect one before choosing it. The app identifies models and camera numbers and cannot distinguish identical units by serial number.
+
+### Camera support
+
+The published ARM64 app captures USB ZWO ASI cameras supported by its bundled SDK. Upstream Allsky also has an **RPi** capture program for supported CSI modules, including the Raspberry Pi HQ (IMX477), Module 3 (IMX708), Module 1 (OV5647), and selected Arducam sensors. The separate HAOS CSI experiment exercises the IMX477 path with simulated input. Physical CSI capture on HAOS still needs verification. The published 0.0.37 app includes the ZWO capture program only. [Camera list for the bundled Allsky revision](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements).
 
 ## Settings editor, system and network
 
@@ -114,7 +120,7 @@ Enable **Star Count** and **Clear Sky Indicator** in **Module Manager → Nightt
 
 ## Scope
 
-Version 0.0.35 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. Changing an already configured camera, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+Version 0.0.37 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. The original WebUI supports changing an already configured USB ZWO camera. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
 Fresh native provisioning is tested with the original bootstrap scripts and simulated SDK inventory, including required `lastchanged` metadata, coordinates and configuration persistence. Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 

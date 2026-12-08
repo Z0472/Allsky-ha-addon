@@ -1,5 +1,5 @@
 name: Allsky runtime preview
-version: "0.0.36"
+version: "0.0.37"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
 description: Experimental native ZWO acquisition candidate; automatic first-camera provisioning on capture opt-in

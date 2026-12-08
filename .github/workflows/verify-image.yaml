@@ -16,9 +16,9 @@ jobs:
         run: |
           set -euo pipefail
           export DOCKER_CONFIG="$(mktemp -d)"
-          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.36
+          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.37
           docker pull "$image"
           test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
-          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:7c713c091c4db48a30838585bd016997754030e346a40c3245bbf0baa637e0c1'
-          docker run --rm --network none --entrypoint /bin/bash "$image" -ec 'test -r /opt/ha-web/dashboard_snapshot.py; test -x /opt/upstream/bin/capture_ZWO; test -f /opt/upstream/html/js/highcharts/code/highcharts.js; test -f /opt/allsky/modules/allsky_publishdata.py'
+          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:3485113e8269102471a3d64118b7d176ff45e13a05ecaa5f351db83244f16b80'
+          docker run --rm --network none --entrypoint /bin/bash "$image" -ec 'test -r /opt/ha-web/native_camera.py; test -r /opt/ha-web/dashboard_snapshot.py; test -x /opt/upstream/bin/capture_ZWO; test -f /opt/upstream/html/js/highcharts/code/highcharts.js; test -f /opt/allsky/modules/allsky_publishdata.py'
           docker run --rm --network none --workdir /opt/ha-web --entrypoint python3 "$image" -c 'from activation import coordinates, native_coordinates; assert coordinates("49.5N", "16.25W") == (49.5, -16.25); assert native_coordinates(49.5, -16.25) == ("49.5N", "16.25W")'
