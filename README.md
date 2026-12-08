@@ -23,46 +23,46 @@ USB ZWO on aarch64 HAOS; CSI and host OS administration are outside this release
 
 The following are real screenshots from a Raspberry Pi 4 running Home Assistant OS with a USB ZWO ASI120MM Mini, captured on 8 December 2026 unless otherwise noted. Cropping and redaction remove private interface details; sensor values and camera images have not been fabricated or altered. These show observed runtime functionality, not completed overnight or CSI-camera acceptance.
 
-[Browse all seven original screenshots](https://github.com/Z0472/Allsky-ha-addon/tree/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots).
+[Browse all screenshots](screenshots/).
 
 ### Home Assistant MQTT entities
 
 The original Allsky Publish Data module exposes native variables through MQTT Discovery. The device page shows actual exposure, gain, mean pixel value, image dimensions, day/night status and sensor temperature. Nighttime-only sky measurements are not yet available in this daytime example.
 
-[![Home Assistant MQTT Discovery and actual Allsky sensor values](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-mqtt-entities.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-mqtt-entities.webp)
+![Home Assistant MQTT Discovery and actual Allsky sensor values](screenshots/ha-mqtt-entities.png)
 
 ### Original Allsky WebUI
 
 The original Live View is running inside Home Assistant Ingress with a real ZWO camera image.
 
-[![Original Allsky Live View inside Home Assistant](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/native-live-view.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/native-live-view.webp)
+![Original Allsky Live View inside Home Assistant](screenshots/native-live-view.png)
 
 ### Original Module Manager
 
 Native Allsky processing flows and the original Publish Data module are available directly in the embedded WebUI.
 
-[![Original Allsky Module Manager inside HAOS](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/native-module-manager.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/native-module-manager.webp)
+![Original Allsky Module Manager inside HAOS](screenshots/native-module-manager.png)
 
 <details>
 <summary>More screenshots — HA app, Control Deck and read-only presentation</summary>
 
 ### Standard Home Assistant app (0.0.33)
 
-[![HA-Allsky 0.0.33 running as a Home Assistant app](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-addon-running.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-addon-running.webp)
+![HA-Allsky 0.0.33 running as a Home Assistant app](screenshots/ha-addon-running.png)
 
 ### Optional Control Deck
 
-[![Allsky Control Deck showing live capture and camera telemetry](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-control-deck.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-control-deck.webp)
+![Allsky Control Deck showing live capture and camera telemetry](screenshots/ha-control-deck.png)
 
 ### Runtime status
 
-[![HA-Allsky 0.0.33 runtime status](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-runtime-status.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/ha-runtime-status.webp)
+![HA-Allsky 0.0.33 runtime status](screenshots/ha-runtime-status.png)
 
 ### Optional read-only public presentation
 
 A separate, read-only view captured on 6 December 2026, from an earlier development version. Administrative access remains private through HA Ingress.
 
-[![Read-only Allsky presentation and live camera telemetry](https://raw.githubusercontent.com/Z0472/Allsky-ha-addon/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/public-presentation.webp)](https://github.com/Z0472/Allsky-ha-addon/blob/1cf5f65a7144cf17f8459c88de9e3983fcb6a10d/screenshots/public-presentation.webp)
+![Read-only Allsky presentation and live camera telemetry](screenshots/public-presentation.png)
 
 </details>
 
