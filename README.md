@@ -19,6 +19,51 @@ Includes the original Allsky WebUI, camera settings, Overlay Editor, Module Mana
 
 USB ZWO on aarch64 HAOS; CSI and host OS administration are outside this release. This exact version still needs physical acceptance on your hardware. The separate public presentation remains read-only; full external administration is not enabled by updating this app.
 
+## Screenshots — physical HAOS lab
+
+The following are real screenshots from a Raspberry Pi 4 running Home Assistant OS with a USB ZWO ASI120MM Mini, captured on 8 December 2026 unless otherwise noted. Cropping and redaction remove private interface details; sensor values and camera images have not been fabricated or altered. These show observed runtime functionality, not completed overnight or CSI-camera acceptance.
+
+### Home Assistant MQTT entities
+
+The original Allsky Publish Data module exposes native variables through MQTT Discovery. The device page shows actual exposure, gain, mean pixel value, image dimensions, day/night status and sensor temperature. Nighttime-only sky measurements are not yet available in this daytime example.
+
+![Home Assistant MQTT Discovery and actual Allsky sensor values](screenshots/ha-mqtt-entities.webp)
+
+### Original Allsky WebUI
+
+The original Live View is running inside Home Assistant Ingress with a real ZWO camera image.
+
+![Original Allsky Live View inside Home Assistant](screenshots/native-live-view.webp)
+
+### Original Module Manager
+
+Native Allsky processing flows and the original Publish Data module are available directly in the embedded WebUI.
+
+![Original Allsky Module Manager inside HAOS](screenshots/native-module-manager.webp)
+
+<details>
+<summary>More screenshots — HA app, Control Deck and read-only presentation</summary>
+
+### Standard Home Assistant app (0.0.33)
+
+![HA-Allsky 0.0.33 running as a Home Assistant app](screenshots/ha-addon-running.webp)
+
+### Optional Control Deck
+
+![Allsky Control Deck showing live capture and camera telemetry](screenshots/ha-control-deck.webp)
+
+### Runtime status
+
+![HA-Allsky 0.0.33 runtime status](screenshots/ha-runtime-status.webp)
+
+### Optional read-only public presentation
+
+A separate, read-only view captured on 6 December 2026, from an earlier development version. Administrative access remains private through HA Ingress.
+
+![Read-only Allsky presentation and live camera telemetry](screenshots/public-presentation.webp)
+
+</details>
+
 ## Image provenance
 
 `ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.33`
