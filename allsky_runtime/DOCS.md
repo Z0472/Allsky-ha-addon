@@ -1,6 +1,21 @@
-# Allsky for Home Assistant — 0.0.35
+# Allsky for Home Assistant — 0.0.36
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Camera location and capture restart in 0.0.36
+
+In the original Allsky WebUI, open **Settings → Allsky Settings → Both Day and Night Settings**. Under **Temperature Units**, enter **Latitude** and **Longitude** with a decimal point. Choose one format for each coordinate.
+
+- Append a hemisphere letter, for example `49.123N` and `16.456E`. Use `N` or `S` for latitude and `E` or `W` for longitude.
+- Enter an explicit sign, for example `+49.123` and `+16.456`. Use `-` for south or west.
+
+Once a camera is configured, edit its location in the original Allsky WebUI. The latitude and longitude in the app's Configuration tab are for manual first-time setup. They can remain empty for an existing camera.
+
+The app's first-start wizard also accepts unprefixed positive numbers and a decimal comma, for example `49,123` and `16,456`. It saves the camera location in Allsky's hemisphere format.
+
+Leave **Restart Allsky after saving changes, if needed?** checked and select **Save changes** at the top. If capture is already stopped, open the arrow beside the version in the upper-left status bar and choose **Manage Allsky → Start**. The status bar shows the day or night mode calculated for the saved location. Open **Capture Mode** to see dawn, sunrise, midday, sunset, dusk and the next transition in the time zone supplied by Home Assistant. The **Angle** setting controls when capture changes mode. At the default of −6°, the transitions coincide with civil dawn and dusk.
+
+In 0.0.35, the app's capture supervisor could stop at startup when it read valid coordinates such as `49.123N` from Allsky. Version 0.0.36 reads those values and passes hemisphere coordinates to the bundled `sunwait` tool when Allsky requests a solar calculation with signed values.
 
 ## Changes in 0.0.35
 
@@ -81,6 +96,10 @@ Update through the Home Assistant app store, not Allsky's host installer/updater
 ## Optional presentation
 
 Presentation port 8100 is unmapped by default. presentation_enabled and an explicit presentation_proxy_ip enable the existing read-only reverse-proxy presentation. presentation_sky_enabled optionally includes native star/clear-sky results. Administrative access remains through authenticated HA Ingress.
+
+For **Native Sky Analysis**, enable `presentation_sky_enabled`, save and restart the app. Allow GET and HEAD for `sky.php` under the same public path as `telemetry.php`. For an IIS rewrite rule with a filename allowlist, add `sky[.]php` immediately after `health[.]php` in the existing alternatives. Opening `/allsky/sky.php` on a site mounted at `/allsky/` should return HTTP 200 and JSON containing `server_time`, `starcount` and `clearsky`, even before the first measurement.
+
+Enable **Star Count** and **Clear Sky Indicator** in **Module Manager → Nighttime Capture** to calculate results from night frames. **No native module output** means no readable result file is available. **Stale** means the result timestamp is outside the ten-minute freshness window. If both labels show **Unavailable**, check the public `sky.php` response first.
 
 ## Scope
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.36
+
+- Fix the app's capture supervisor rejecting valid Allsky hemisphere coordinates on restart. First-camera setup now saves the location in the same format.
+- Pass signed coordinates to the bundled `sunwait` tool in hemisphere format for day/night calculations. The original WebUI continues to accept explicit signs or hemisphere letters with a decimal point. The app's first-start wizard also accepts a decimal comma.
+- Use the Home Assistant time zone for the WebUI solar times and transition countdown.
+
 ## 0.0.35
 
 - Add an optional local dashboard camera image. The original capture process exports its completed frame to the shared media directory for Home Assistant’s Local file camera.
