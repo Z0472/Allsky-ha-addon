@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.35
+
+- Add an optional local dashboard camera image. The original capture process exports its completed frame to the shared media directory for Home Assistant’s Local file camera.
+- Restore the native Settings editor for the local log list and the System status page. Mark host networking and power controls as managed by Home Assistant.
+
 ## 0.0.34
 
 - Fix **Clear messages** in the original Allsky WebUI behind Home Assistant Ingress. If new messages arrive while the page is open, refresh before clearing them.

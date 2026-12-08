@@ -1,5 +1,5 @@
 name: Allsky runtime preview
-version: "0.0.34"
+version: "0.0.35"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
 description: Experimental native ZWO acquisition candidate; automatic first-camera provisioning on capture opt-in
@@ -21,12 +21,16 @@ panel_icon: mdi:telescope
 usb: true
 udev: true
 backup: cold
+map:
+  - type: media
+    read_only: false
 options:
   guided_setup: true
   camera_setup: false
   capture_enabled: false
   latitude: ""
   longitude: ""
+  dashboard_snapshot_enabled: false
   presentation_enabled: false
   presentation_sky_enabled: false
   presentation_proxy_ip: ""
@@ -43,6 +47,7 @@ schema:
   capture_enabled: bool
   latitude: str
   longitude: str
+  dashboard_snapshot_enabled: bool
   presentation_enabled: bool
   presentation_sky_enabled: bool
   presentation_proxy_ip: str

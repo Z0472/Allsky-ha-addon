@@ -4,17 +4,19 @@ Unofficial experimental integration of [Allsky](https://github.com/AllskyTeam/al
 
 ## Camera support
 
-- **USB ZWO** — Capture is available in the published **0.0.34** app for ARM64 Home Assistant OS. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4.
+- **USB ZWO** — Capture is available in the published **0.0.35** app for ARM64 Home Assistant OS. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4.
 - **Raspberry Pi HQ Camera (IMX477, CSI)** — The experimental ARM64 build runs the original Allsky `capture_RPi` with `rpicam-still` and `libcamera`. The tests verify the IMX477 tuning file and the exposure and gain controls reported for a simulated camera. The first image from a physical HQ camera and confirmation that exposure and gain respond on a Pi 4 running HAOS are still pending. The CSI build is separate from the published app.
 
 ## Install or update
 
-Version **0.0.34** is available as a prebuilt ARM64 image. It passed container CI and an anonymous registry pull.
+Version **0.0.35** is available as a prebuilt ARM64 image. It passed container CI and an anonymous registry pull.
 
 1. In Home Assistant open the app/add-on store and add this repository: `https://github.com/Z0472/Allsky-ha-addon`.
-2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.34**.
+2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.35**.
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
+
+Version 0.0.35 can share the current processed image directly with Home Assistant. It also restores Settings → Editor and System → System and links host networking to Home Assistant. [Add the local camera to your dashboard](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
 
 Version 0.0.34 fixes **Clear messages** and the original Help links inside Home Assistant Ingress. **Getting Support** opens local support archives. All six **Helper Tools** pages open, with the native diagnostic reports, archive browsing and command previews.
 
@@ -75,11 +77,11 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.34`
+`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.35`
 
-Verified immutable image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:0e81086a105cc838b2a872be16b31ddf773ad900963254fff031877bc16120dc`.
+Verified immutable image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:81ddcbed9e74af7f47446d76b8fd3fbc88a004bcc91f21c3a587bea6394c18e7`.
 
-Source commit: `d92f3a8bf307358f02a78b1629b0b631b0890dd4`.
-[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48037836931).
+Source commit: `dfda08850015c5b97ede6cc5425e74de2420b147`.
+[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48046763020).
 
 The integration's code is MIT licensed; upstream and third-party notices apply. See [third-party information](THIRD-PARTY-NOTICES.md).

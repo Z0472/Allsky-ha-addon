@@ -1,6 +1,10 @@
-# Allsky for Home Assistant — 0.0.34
+# Allsky for Home Assistant — 0.0.35
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.35
+
+Enable `dashboard_snapshot_enabled` in the app configuration to display the latest completed Allsky exposure on a Home Assistant dashboard using the built-in **Local file** camera integration.
 
 ## Changes in 0.0.34
 
@@ -15,6 +19,12 @@ The **Clear messages** button works in the original Allsky WebUI opened through 
 
 Existing configured installations retain their configuration and current capture options. For the manual fallback, enter coordinates in the HA app options and set capture_enabled=true. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
 
+## Settings editor, system and network
+
+**Settings → Editor** opens the original Allsky file editor for the app's `monitorable_logs.json`. The configured logs can refer to Allsky capture, periodic processing, Lighttpd and PHP-FPM. Website configuration files belong to a separate Allsky Website installation.
+
+**System → System** shows the Allsky version, capture state, configured camera and available archive space. Host power controls and network settings belong to Home Assistant OS. In **Networking**, the Ethernet and Wi-Fi controls are marked as managed by Home Assistant. Use the link to **Settings → System → Network**. Existing links to the standalone network pages open an explanation.
+
 ## Original settings, overlays and charts
 
 The original settings form saves native settings. Its restart checkbox and the original start/stop controls address the app-local camera worker; they do not manage the HA host. Capture must already have been enabled by the wizard or app options. The original overlay and chart handlers persist their configuration. Original Module Manager edits the native processing flows.
@@ -28,6 +38,23 @@ Open **Documentation** in the sidebar or **Help** on the current page to read th
 **Helper Tools** opens all six original pages. **Check Allsky** and **Bad Images** display their diagnostic reports. **Get Startrails Info** is available on the Startrails settings page. The comparison and calibration pages retain their controls, archive browsing and command previews. Their guides explain how to generate comparison files or update a website using standalone Allsky.
 
 **Getting Support** lists existing ZIP archives in the app's private support directory. Administrators can download an archive, associate it with a GitHub issue or discussion, and delete it. For current app diagnostics, open **Settings → Apps → Allsky runtime preview → Log** in Home Assistant.
+
+## Local camera image for a Home Assistant dashboard
+
+1. Open the Allsky app's **Configuration** tab, enable `dashboard_snapshot_enabled`, save, and restart the app. Allow Allsky to finish a normal exposure. Its original `saveImage.sh` publishes the processed image, including any overlays applied by the capture flow. The dashboard copy is updated at most once per 30 seconds for each image format.
+2. In **Settings → Devices & services → Add integration**, choose **Local file**. Enter `/media/allsky/latest.jpg` for JPEG captures or `/media/allsky/latest.png` for PNG. The first file must exist before setup. Local file reads the image from the shared media directory on the HAOS host.
+3. In the dashboard editor, add a **Picture entity** card and select the camera created by Local file. If you rename its entity ID to `camera.allsky`, this card can be pasted into the manual card editor:
+
+```yaml
+type: picture-entity
+entity: camera.allsky
+name: Allsky
+camera_view: auto
+show_name: true
+show_state: false
+```
+
+The last completed copy remains visible while capture is stopped or the option is disabled. The optional IIS presentation and MQTT sensor settings are independent. If you have customized Home Assistant's media directories and Local file rejects the path, allow the existing `/media/allsky` directory under `homeassistant.allowlist_external_dirs`.
 
 ## Home Assistant entities via MQTT
 
@@ -57,7 +84,7 @@ Presentation port 8100 is unmapped by default. presentation_enabled and an expli
 
 ## Scope
 
-Version 0.0.34 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. Changing an already configured camera, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+Version 0.0.35 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. Changing an already configured camera, host network/OS management, module installation and upstream in-place upgrades are outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
 Fresh native provisioning is tested with the original bootstrap scripts and simulated SDK inventory, including required `lastchanged` metadata, coordinates and configuration persistence. Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 
