@@ -34,6 +34,17 @@ The **Clear messages** button works in the original Allsky WebUI opened through 
 
 Existing configured installations retain their configuration and current capture options. For the manual fallback, enter coordinates in the HA app options and set capture_enabled=true. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
 
+## Focusing the camera
+
+1. Open the app's Web UI in Home Assistant and select **Camera setup**. Once capture starts, the wizard opens **Control Deck**. If you are on the setup form, follow **Control Deck** at the bottom. You can also choose **Open Allsky Control Deck** directly on the app landing page.
+2. In **Current Camera Frame**, select **Full screen** if helpful. The preview checks for the latest image every five seconds. After turning the focus ring a little, wait for **Last Frame** to change before judging sharpness. A long exposure can span several preview checks.
+3. To display a focus score, open **Original Allsky WebUI → Settings → Allsky Settings**. In **Both Day and Night Settings**, enable **Focus Mode**, leave **Restart Allsky after saving changes, if needed?** checked and select **Save changes**. Return to Control Deck. Each focus image shows `Focus Mode, metric = …` and `Frame: …`. With the same target and lighting, adjust the lens for the highest score. At night, use a bright, unsaturated star and adjust it to its smallest apparent size.
+4. When finished, switch **Focus Mode** off and save to resume normal image processing, archiving and uploads.
+
+## Changing the camera after initial setup
+
+In **0.0.36**, **Camera setup** selects a USB ZWO camera during first-time setup. Once a configuration exists, the wizard keeps the saved selection. This release has no supported control for switching to a different camera model or camera number. The **Camera settings** link lets you adjust acquisition settings for the selected camera.
+
 ## Settings editor, system and network
 
 **Settings → Editor** opens the original Allsky file editor for the app's `monitorable_logs.json`. The configured logs can refer to Allsky capture, periodic processing, Lighttpd and PHP-FPM. Website configuration files belong to a separate Allsky Website installation.

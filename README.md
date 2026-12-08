@@ -16,6 +16,8 @@ Version **0.0.36** is available as a prebuilt ARM64 image. It passed container C
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
 
+To focus the lens, open **Camera setup → Control Deck**, or choose **Open Allsky Control Deck** on the app landing page. The preview checks for a new camera frame every five seconds. [Focusing the camera](allsky_runtime/DOCS.md#focusing-the-camera).
+
 ## Add the Allsky image to your dashboard
 
 Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposure, including its overlays, from a local file.
