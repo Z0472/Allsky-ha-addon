@@ -43,11 +43,11 @@ Open **Documentation** in the sidebar or **Help** on the current page to read th
 
 1. Open the Allsky app's **Configuration** tab, enable `dashboard_snapshot_enabled`, save, and restart the app. Allow Allsky to finish a normal exposure. Its original `saveImage.sh` publishes the processed image, including any overlays applied by the capture flow. The dashboard copy is updated at most once per 30 seconds for each image format.
 2. In **Settings → Devices & services → Add integration**, choose **Local file**. Enter `/media/allsky/latest.jpg` for JPEG captures or `/media/allsky/latest.png` for PNG. The first file must exist before setup. Local file reads the image from the shared media directory on the HAOS host.
-3. In the dashboard editor, add a **Picture entity** card and select the camera created by Local file. If you rename its entity ID to `camera.allsky`, this card can be pasted into the manual card editor:
+3. Edit your dashboard and add a **Picture entity** card. Select the camera created by **Local file** and save the card. If you use the manual card editor, replace `camera.latest` in the example below with the entity ID shown for your camera under **Settings → Devices & services → Local file**.
 
 ```yaml
 type: picture-entity
-entity: camera.allsky
+entity: camera.latest
 name: Allsky
 camera_view: auto
 show_name: true

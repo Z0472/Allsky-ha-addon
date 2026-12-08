@@ -16,7 +16,19 @@ Version **0.0.35** is available as a prebuilt ARM64 image. It passed container C
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
 
-Version 0.0.35 can share the current processed image directly with Home Assistant. It also restores Settings → Editor and System → System and links host networking to Home Assistant. [Add the local camera to your dashboard](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
+## Add the Allsky image to your dashboard
+
+Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposure, including its overlays, from a local file.
+
+1. Open **Settings → Apps → Allsky runtime preview → Configuration**. Enable `dashboard_snapshot_enabled`, save and restart the app. Wait for Allsky to finish its next exposure so the image file exists.
+2. Open **Settings → Devices & services → Add integration**, choose **Local file**, and enter the path for your Allsky image format. Use `/media/allsky/latest.jpg` for JPEG or `/media/allsky/latest.png` for PNG.
+3. Edit your dashboard, add a **Picture entity** card, and select the camera created by **Local file**. Save the card.
+
+[Example card YAML, refresh timing and troubleshooting](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
+
+## Release notes
+
+Version 0.0.35 also restores Settings → Editor and System → System and links host networking to Home Assistant.
 
 Version 0.0.34 fixes **Clear messages** and the original Help links inside Home Assistant Ingress. **Getting Support** opens local support archives. All six **Helper Tools** pages open, with the native diagnostic reports, archive browsing and command previews.
 
