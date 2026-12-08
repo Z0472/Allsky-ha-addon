@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.34
+
+- Fix **Clear messages** in the original Allsky WebUI behind Home Assistant Ingress. If new messages arrive while the page is open, refresh before clearing them.
+- Restore the original Documentation, Chart Manager, Module Manager and Publish Data Help links inside Home Assistant Ingress, including the bundled manual and its search index.
+- Restore the six original Helper Tools pages, three diagnostic reports, archive browsing and command previews. The four generators link to their original guides and explain which operations require standalone Allsky.
+- Restore Getting Support for listing, downloading, associating and removing local support ZIP archives. The page points to the Home Assistant app log for diagnostics.
+
 ## 0.0.33
 
 - Complete native first-camera provisioning with verified `lastchanged`, camera and location metadata without overwriting existing configuration.

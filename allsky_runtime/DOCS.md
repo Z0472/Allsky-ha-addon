@@ -1,6 +1,10 @@
-# Allsky for Home Assistant — 0.0.33
+# Allsky for Home Assistant — 0.0.34
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.34
+
+The **Clear messages** button works in the original Allsky WebUI opened through Home Assistant. If new messages arrive while the page is open, refresh the page before clearing them. The release also repairs native WebUI Help links.
 
 ## New installation
 
@@ -17,6 +21,14 @@ The original settings form saves native settings. Its restart checkbox and the o
 
 The Control Deck's older restricted draft editor remains separate. For native overlay editing use **Original Allsky WebUI → Overlay Editor**. Highcharts is included for the original Chart Manager.
 
+## Native Help, Helper Tools and Getting Support
+
+Open **Documentation** in the sidebar or **Help** on the current page to read the bundled Allsky manual inside Home Assistant. The manual includes its own search.
+
+**Helper Tools** opens all six original pages. **Check Allsky** and **Bad Images** display their diagnostic reports. **Get Startrails Info** is available on the Startrails settings page. The comparison and calibration pages retain their controls, archive browsing and command previews. Their guides explain how to generate comparison files or update a website using standalone Allsky.
+
+**Getting Support** lists existing ZIP archives in the app's private support directory. Administrators can download an archive, associate it with a GitHub issue or discussion, and delete it. For current app diagnostics, open **Settings → Apps → Allsky runtime preview → Log** in Home Assistant.
+
 ## Home Assistant entities via MQTT
 
 Use **Original Allsky WebUI → Module Manager → Publish Data to Redis/MQTT/REST/influxDB**. Set the MQTT broker, port, authentication and TLS as appropriate; enable MQTT and HA Discovery. Select native variables under **Extra data to export** and add Publish Data to the intended processing flow, after the modules producing those variables. Enable Star Count/Clear Sky in the night flow to obtain their results.
@@ -25,7 +37,9 @@ Home Assistant must have its MQTT integration connected to the same broker. Nati
 
 Leave the HA option mqtt_enabled=false when configuring native flows. The older mqtt_enabled mode is a separate convenience configuration; disable it and restart before editing native Publish Data flows. Do not mix the two modes.
 
-Save the module dialog and then save the complete flow in the Module Manager toolbar. Daytime and Nighttime Configuration are separate saved flows; capture runs the flow matching its current day/night mode. The Day/Night buttons beside Test Module select only the test context.
+For automatic updates, choose **Daytime Capture** or **Nighttime Capture** in Module Manager. In the selected flow, turn on **Enabled** for Publish Data and **Publish to MQTT** in its settings. Save the settings dialog and then click the toolbar disk to save that flow. Repeat for the other phase if you want updates both day and night. The next normally processed frame reads the saved flow.
+
+The Day/Night buttons beside **Test Module** choose the context for that manual test. To confirm automatic updates in Home Assistant, listen on the configured MQTT state topic and compare the `utc` values of two messages from successive frames.
 
 In 0.0.32 the native Test Module action runs the installed Allsky test flow as the same unprivileged user as capture. Tests are serialized and limited to 30 seconds; rejected requests display an error. Publish Data tests can send real MQTT messages.
 
