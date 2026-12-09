@@ -1,0 +1,242 @@
+{
+  "Andale_Mono.ttf": {
+    "mode": "100644",
+    "git_blob": "40f4e4d418734e30537c8644b86455f22370340e"
+  },
+  "Arial.ttf": {
+    "mode": "100644",
+    "git_blob": "7ff88f22869126cc992030f18e0eeff65ec8bbac"
+  },
+  "Arial_Black.ttf": {
+    "mode": "100644",
+    "git_blob": "b51c8c2672a8b4ce14f34f0ff917bc04a706ef30"
+  },
+  "Arial_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "c2eb3ddd58da212eb33855c09d3e5a38416bb3f7"
+  },
+  "Arial_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "c816eddbe9c64ca72d475445b241d14ba56522fa"
+  },
+  "Arial_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "563b7d269e55d359c53dd19b510b2f8652b91d5e"
+  },
+  "Comic_Sans_MS.ttf": {
+    "mode": "100644",
+    "git_blob": "d17e1be6c4e3848b0c172e4558b521ea6b1994b3"
+  },
+  "Comic_Sans_MS_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "75be50486c13f64bf240ec7c03f01f4870afc89f"
+  },
+  "Courier_New.ttf": {
+    "mode": "100644",
+    "git_blob": "9b06e57e86de3357effd38042f1a59b72174f507"
+  },
+  "Courier_New_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "9b8d4f08e36e2178f76a350c2318ab8ec5ca0b15"
+  },
+  "Courier_New_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "106b2bf2273a1e2b84b54efe8e1b2bde918fc4d8"
+  },
+  "Courier_New_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "31b90aee632eb1a6fd390261ab30b2dcc88a40bc"
+  },
+  "Georgia.ttf": {
+    "mode": "100644",
+    "git_blob": "c24d59b68d3ff9571c5612293fe1bfd105315509"
+  },
+  "Georgia_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "2cfce236e6683ad45f51f9884dfb8778992d7cb9"
+  },
+  "Georgia_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "f60957ef072cf8e66cf8290e2a83857006c1d6f6"
+  },
+  "Georgia_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "27abc9de979bfea87842b53f74b9a45d6bbb0e9f"
+  },
+  "Impact.ttf": {
+    "mode": "100644",
+    "git_blob": "114e6c1968b663086409144e50e7a592bff1d6c2"
+  },
+  "Times_New_Roman.ttf": {
+    "mode": "100644",
+    "git_blob": "55f734ab82b609c58b03fefeaee383da63ada367"
+  },
+  "Times_New_Roman_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "0fc9d84f970fd954960fea9614d8a03153d28d59"
+  },
+  "Times_New_Roman_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "8a6266f69dd930cbd4074074fd2add7d37d8064e"
+  },
+  "Times_New_Roman_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "a326a5c51e6f0e628bdb0db8a73ce68cd13263c2"
+  },
+  "Trebuchet_MS.ttf": {
+    "mode": "100644",
+    "git_blob": "28c30646ea0437900f84f1a76515573a8440b8a4"
+  },
+  "Trebuchet_MS_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "1ab1ae0ace711d566a465a4406930234f5ae08de"
+  },
+  "Trebuchet_MS_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "1ead735bab6f8208a9a1ca156a4aff95168b65c4"
+  },
+  "Trebuchet_MS_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "ab2659ec8e74e8c8b8a71fbfd0cd5cb70b9d98b6"
+  },
+  "Verdana.ttf": {
+    "mode": "100644",
+    "git_blob": "754a9b7b39381cc790f17f470212252974904dd7"
+  },
+  "Verdana_Bold.ttf": {
+    "mode": "100644",
+    "git_blob": "a668f13bafcbc24e1ad25915cf130e579f5a6fb4"
+  },
+  "Verdana_Bold_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "8be20913b2db6be6704b551c8696789718876e35"
+  },
+  "Verdana_Italic.ttf": {
+    "mode": "100644",
+    "git_blob": "fedb5134de291ab8db392cc40836b972da051502"
+  },
+  "Webdings.ttf": {
+    "mode": "100644",
+    "git_blob": "511a319b0f55f903f271430ef7efb60ee6de203a"
+  },
+  "andalemo.ttf": {
+    "mode": "120000",
+    "git_blob": "16bac082943d4535da8fd2e5eb3c0fd25e3fb3f4"
+  },
+  "arial.ttf": {
+    "mode": "120000",
+    "git_blob": "e626d282960326d75cfc1923f9baea60da7e3f68"
+  },
+  "arialbd.ttf": {
+    "mode": "120000",
+    "git_blob": "03c34ab959ba6ea9eb832bdd083f207e9e9cb39b"
+  },
+  "arialbi.ttf": {
+    "mode": "120000",
+    "git_blob": "eedeffe355e85d1ef6cb6b5573eb1b8d85b2146b"
+  },
+  "ariali.ttf": {
+    "mode": "120000",
+    "git_blob": "e879a7f65ba813dc020a9995c2e4002bf3f75cd3"
+  },
+  "ariblk.ttf": {
+    "mode": "120000",
+    "git_blob": "859e66d881ec4347d2e7d7095045ea9dcec32f04"
+  },
+  "comic.ttf": {
+    "mode": "120000",
+    "git_blob": "2b3055d7a7f4f7a3d6943cb2e05cca17d0c85a98"
+  },
+  "comicbd.ttf": {
+    "mode": "120000",
+    "git_blob": "74b59d270fb51eb047f91d728f931fb4cf327e8f"
+  },
+  "cour.ttf": {
+    "mode": "120000",
+    "git_blob": "f2b63867357c71f37c54fe8d86671537eff302ab"
+  },
+  "courbd.ttf": {
+    "mode": "120000",
+    "git_blob": "e65ab74b499fa2f594f474d868a178bb62b1d7c1"
+  },
+  "courbi.ttf": {
+    "mode": "120000",
+    "git_blob": "d245890faa13f10d2a2dfabfc5d798101529be06"
+  },
+  "couri.ttf": {
+    "mode": "120000",
+    "git_blob": "0fa0a18353b2956ad94108349c5fa1709d2394e9"
+  },
+  "georgia.ttf": {
+    "mode": "120000",
+    "git_blob": "54b4caa43083ce6c7eefefad5da3c6f4e43f2e45"
+  },
+  "georgiab.ttf": {
+    "mode": "120000",
+    "git_blob": "1113d2ccea68a2b37cec7fa2f508b8dd3c67c465"
+  },
+  "georgiai.ttf": {
+    "mode": "120000",
+    "git_blob": "c573dcad1ee6f77820b542298942cf7b2c4912c6"
+  },
+  "georgiaz.ttf": {
+    "mode": "120000",
+    "git_blob": "084ca6efbe2cae6535b8289c963d0c006c7d1772"
+  },
+  "impact.ttf": {
+    "mode": "120000",
+    "git_blob": "8acde1481a6a6ff49f4bc2696054d61069c25f71"
+  },
+  "times.ttf": {
+    "mode": "120000",
+    "git_blob": "4247b095462f25030604ae7471613da07bc6ae67"
+  },
+  "timesbd.ttf": {
+    "mode": "120000",
+    "git_blob": "c73c7b8f8e2a0c836833a0fdc99b7412fa1d22ff"
+  },
+  "timesbi.ttf": {
+    "mode": "120000",
+    "git_blob": "ba7457478efda01c2a69b895e96930f606e80216"
+  },
+  "timesi.ttf": {
+    "mode": "120000",
+    "git_blob": "80fb05745ec96f8179865aa4ebba8c4cbe560895"
+  },
+  "trebuc.ttf": {
+    "mode": "120000",
+    "git_blob": "71c04b60bc8ff3a46c7dcb893be6776d1f38495a"
+  },
+  "trebucbd.ttf": {
+    "mode": "120000",
+    "git_blob": "7eab7d47a566d4aa2965c48bb7a895266345abe4"
+  },
+  "trebucbi.ttf": {
+    "mode": "120000",
+    "git_blob": "64684128f6145a5db477ca9348dacd8498c8238f"
+  },
+  "trebucit.ttf": {
+    "mode": "120000",
+    "git_blob": "a428b0832145b3c8a11c5ce3253130da4d0132b8"
+  },
+  "verdana.ttf": {
+    "mode": "120000",
+    "git_blob": "bf0dea7a16a70ef1eceeaa530a9439530cbd058c"
+  },
+  "verdanab.ttf": {
+    "mode": "120000",
+    "git_blob": "ca639ff541bb9a2a4a87cf5287df2e1862f9ea94"
+  },
+  "verdanai.ttf": {
+    "mode": "120000",
+    "git_blob": "b481e64df609be6977b34640f9f94a4891343976"
+  },
+  "verdanaz.ttf": {
+    "mode": "120000",
+    "git_blob": "8357f06b42957ea758d91546d9df2fe9e58111dc"
+  },
+  "webdings.ttf": {
+    "mode": "120000",
+    "git_blob": "2897adc078820f1df151161dea1251f062753f08"
+  }
+}
