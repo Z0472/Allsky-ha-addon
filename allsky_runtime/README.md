@@ -1,5 +1,7 @@
 # Allsky runtime preview
 
+Version **0.0.39** restores the original **Allsky Website**, its native configuration editor and persistent local galleries. It also repairs old System Messages links, disables the standalone Logout action under Home Assistant, and documents the original archive retention and existing disk-space guard. [Website setup](DOCS.md#original-allsky-website) · [Storage and retention](DOCS.md#storage-and-retention).
+
 Version **0.0.38** adds the experimental original Allsky RPi backend alongside USB ZWO. The initial CSI scope is **one official Raspberry Pi HQ / IMX477 at index 0**. Native setup, capture and processing passed software tests with synthetic camera input; **physical CSI access and genuine acquisition on HAOS remain unverified**. Other CSI sensors, multiple CSI cameras, CSI Refresh and switching an existing profile between backends are outside the accepted scope. [Camera support and limits](DOCS.md#camera-support).
 
 USB ZWO native profile creation, capture lifecycle and native camera refresh/model selection passed regression tests. Version 0.0.37 introduced refresh and model selection in the original WebUI. [Change the camera after setup](DOCS.md#changing-the-camera-after-initial-setup).

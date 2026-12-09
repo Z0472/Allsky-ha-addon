@@ -1,6 +1,93 @@
-# Allsky for Home Assistant — 0.0.38
+# Allsky for Home Assistant — 0.0.39
+
+## Rychlý začátek (česky)
+
+Tato dokumentace patří k doplňku **Allsky runtime preview 0.0.39**. Doplněk používá původní Allsky; Home Assistant zajišťuje jeho spuštění, přístup přes Ingress a trvalé uložení dat. Pod tímto přehledem je úplný podrobný návod v angličtině.
+
+### Aktualizace a první spuštění
+
+1. Před aktualizací doplněk zastavte a vytvořte jeho zálohu. V obchodě doplňků obnovte informace o repozitářích a aktualizujte na **0.0.39**.
+2. Nechte zapnutý **Protection Mode**, doplněk spusťte a otevřete **Web UI**. Stávající instalace používá uložené nastavení kamery.
+3. Pouze při nové instalaci projděte výběrem kamery, zadejte zeměpisnou polohu a potvrďte spuštění snímání. Pro změnu již nastavené USB ZWO kamery použijte původní nastavení kamery v Allsky.
+4. V postranním panelu HA má doplněk vestavěnou ikonu měsíce a hvězd **mdi:weather-night**. Pokud po aktualizaci vidíte staré zobrazení, znovu načtěte stránku Home Assistantu.
+
+USB ZWO prošlo softwarovými regresními testy. CSI je stále experimentální: počáteční rozsah je jedna oficiální Raspberry Pi HQ / IMX477 na indexu 0. Skutečné snímání CSI na fyzickém HAOS nebylo ověřeno.
+
+### Původní web Local a Remote
+
+Údaje **Local** a **Remote** v horním panelu Allsky označují prezentační weby. Kamera i administrační rozhraní mohou fungovat, i když jsou oba weby vypnuté.
+
+- **Local:** v původním WebUI otevřete **Settings → Allsky Settings → Websites and Remote Server Settings**, zapněte **Use Local Website** a uložte. V **Settings → Editor** vyberte **configuration.json (local Allsky Website)**, doplňte položky označené `XX_NEED_TO_UPDATE_XX` a uložte. Web otevřete přes **View** vedle **Local: Enabled**. Zůstává přístupný přes přihlášení do HA.
+- **Remote:** nejprve nastavte cílový server, přenosový protokol, přístupové údaje a adresář v původním nastavení Allsky. Jednorázovou instalaci provádí původní `/opt/runtime/allsky/remoteWebsiteInstall.sh --auto --text` ze shellu uvnitř doplňku, pod uživatelem `allsky`, s `ALLSKY_HOME=/opt/runtime/allsky` a `TERM=xterm`. Další konfiguraci upravujte přes původní **remote_configuration.json (remote Allsky Website)** v Editoru. Je potřeba vlastní hosting s PHP; instalátor nevytváří hosting ani doménu.
+
+Postup a nastavení popisuje také [původní návod Allsky Website](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/docs/source/allsky_guide/website.md). Ve verzi 0.0.39 fungují i odkazy ve starších systémových zprávách. **Logout** je v Allsky neaktivní, protože přihlášení spravuje Home Assistant.
+
+### Snímek na dashboardu HA
+
+V konfiguraci doplňku zapněte `dashboard_snapshot_enabled`, uložte a restartujte doplněk. Po dokončení další expozice přidejte v HA integraci **Local file** s cestou `/media/allsky/latest.jpg`, případně `/media/allsky/latest.png` podle formátu snímání. Na dashboard přidejte kartu **Picture entity** pro vzniklou kameru. Soubor se průběžně nahrazuje posledním hotovým snímkem.
+
+### Úložiště a uchování
+
+Původní nastavení **Days To Keep** (`daystokeep`) má pro archiv výchozí hodnotu **14** uložených datových adresářů. Aktualizace respektuje již uloženou hodnotu. Původní úklid probíhá při zpracování konce noci; **0** u archivu znamená uchovávat vše. Local a Remote Website mají vlastní limity **Days To Keep**, ve výchozím stavu **0**; limit archivu jejich kopie neomezuje.
+
+Dosavadní pojistka doplňku při méně než **2 GiB** volného místa zastaví snímání a periodické zpracování. Sama data nemaže a po uvolnění místa snímání automaticky neobnovuje. Volné místo zkontrolujte v **System → System**. Po vyřešení nedostatku místa lze použít původní **Manage Allsky → Start**. Dostatečnou kapacitu nelze zaručit pouze počtem uchovávaných nocí.
+
+Databázová historie má vlastní pravidla. V použitém původním Allsky může globální `daystokeep=0` u tabulek bez vlastního `purge_days` nastavit hranici promazání na aktuální čas; nejde zde o neomezené uchování. Podrobnosti jsou níže v části **Storage and retention**.
+
+### Dokumentace a diagnostika
+
+Původní příručka je dostupná přímo v nabídce **Allsky Documentation** ve WebUI. Pro diagnostiku otevřete také kartu **Protokol** doplňku v HA. Aktuální úplný návod lze vždy otevřít [přímo v repozitáři](https://github.com/Z0472/Allsky-ha-addon/blob/main/allsky_runtime/DOCS.md). Pokud karta Dokumentace v HA zůstává prázdná, obnovte informace v obchodě a znovu načtěte stránku; příčinu případné přetrvávající chyby je potřeba ověřit v požadavku HA na dokumentaci.
+
+---
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.39
+
+This update restores the original Local Website behind Home Assistant Ingress and the original local/remote Website configuration editor. Its code remains the pinned Allsky Website; configuration, completed products and the latest local image survive app restarts. The original remote installer and upload scripts are retained.
+
+System Messages now resolve internal page links through the active Ingress path, including messages saved by older versions. The original Logout button is inactive because authentication belongs to Home Assistant. Archive cleanup uses the original Allsky end-of-night processing and the app retains its existing low-space capture guard. See the Website and storage sections below.
+
+## Original Allsky Website
+
+The **Local** and **Remote** badges in the original WebUI refer to the optional presentation Websites. They do not indicate camera availability or access to Home Assistant. The running camera and native administration UI work with both Websites disabled. The separate `presentation_enabled` option is independent of these original Website badges.
+
+### Enable the local Website
+
+1. Open **Settings → Allsky Settings → Websites and Remote Server Settings** in the original WebUI.
+2. Enable **Use Local Website** and save. This creates the original default Website configuration.
+3. Open **Settings → Editor** and select **configuration.json (local Allsky Website)**. Complete entries marked `XX_NEED_TO_UPDATE_XX`, review the location, owner, lens and display options, and save.
+4. Open **View** beside the **Local: Enabled** badge. The original Website opens inside the authenticated app and displays its current image and available galleries.
+
+The original image/constellation presentation, gallery renderers and native Website settings are used. Local Website access remains restricted to the same Home Assistant administrator session. Enabling it does not expose a new network port or create a public Internet site. The native Settings Editor also retains the app's monitorable-log list.
+
+Website data are stored under the app's persistent data directory. On update, the app reconnects the original Website code from the new image to the saved data. It does not execute PHP stored in the writable Website data directories. The local current-image directory is persistent; a retained frame is still an old frame until capture produces a new one.
+
+### Remote Website
+
+Set the original **Remote Website** server, protocol, port, user, password, URL and destination directory in **Settings → Allsky Settings → Websites and Remote Server Settings**. Configure the target before enabling transfers. The remote server must serve the original Website with PHP and allow the selected upload method.
+
+The original installer is available inside the app at `/opt/runtime/allsky/remoteWebsiteInstall.sh`. It uses the saved destination and can run in automatic text mode with `--auto --text`. Invoke it as the existing `allsky` service user, with `ALLSKY_HOME=/opt/runtime/allsky` and `TERM=xterm`, so its configuration files remain writable by the original WebUI. As in upstream Allsky, this one-time installation uses a shell inside the app; the native WebUI does not provide an installer button. It transfers the original Website files and enables the Remote Website after installation; it does not create hosting or a domain. Use the original **remote_configuration.json (remote Allsky Website)** editor entry for later configuration changes so the native uploader sends them to the destination.
+
+The release test installs the original remote Website on a disposable PHP server through FTP, then checks native configuration/media uploads and persistence across app restart. This is a controlled software test, not a connection to a user's hosting provider. Other upload protocols keep their upstream implementation and have not received this same end-to-end test.
+
+### Website storage
+
+Local and Remote Websites have their own **Days To Keep** settings. Their original default is **0**, meaning keep all Website products. The capture archive's `daystokeep` does not limit those copies. Choose the Website retention to match the available space on each destination. The original end-of-night processing applies these Website policies separately from capture archive retention.
+
+## Storage and retention
+
+In **Settings → Allsky Settings**, the original **Days To Keep** setting (`daystokeep`) controls the capture archive. Its original default is **14**; the app respects the value already saved in an existing installation. **0 keeps all archive dates.** Changing this setting can make older capture folders eligible for deletion.
+
+Cleanup is the original Allsky code: when capture transitions from night to day, it runs `endOfNight.sh`, generates the night's products, and removes archive folders exceeding the configured number of retained dates. This retains a number of existing capture dates, not a byte quota. Local and Remote Website copies have their own settings, described above. This app does not run a separate replacement for the native cleanup algorithm.
+
+The app's existing free-space check runs approximately every five seconds. Below **2 GiB** on the archive or configuration filesystem, capture and periodic processing stop. The WebUI remains available. This avoids continuing ordinary capture into the reserved space, but it does not reserve capacity against other Home Assistant services or enforce a quota on the whole disk.
+
+A stopped camera cannot reach the next native night-to-day transition. If the retained nights themselves use too much space, free capacity or review **Days To Keep** before using the original **Manage Allsky → Start** action. Do not expect automatic cleanup of every kind of stored file or an automatic restart after low space.
+
+The existing capture/periodic log maintenance keeps the final **5 MiB** when either log exceeds **10 MiB**. The dashboard export updates `latest.jpg` or `latest.png` in place rather than creating another chronological archive. Existing support ZIPs and saved messages are not automatically deleted by archive retention. The native database retains its upstream purge settings and behavior. In the pinned upstream, a global `daystokeep=0` is not a keep-forever setting for database tables without their own `purge_days` override: their cutoff is the current time. Do not equate archive retention and database-history retention. The original implementation is retained; see [native purge behavior](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/scripts/modules/allsky_shared.py#L2026-L2135).
+
+Open **System → System** in the original WebUI to see archive free space and capture state. Actual free capacity and retention depend on the installation; no fixed number of nights guarantees sufficient space for every camera resolution and capture interval.
 
 ## Changes in 0.0.38
 
@@ -65,7 +152,7 @@ Normal settings for an existing HQ profile can be saved through the original Web
 
 ## Settings editor, system and network
 
-**Settings → Editor** opens the original Allsky file editor for the app's `monitorable_logs.json`. The configured logs can refer to Allsky capture, periodic processing, Lighttpd and PHP-FPM. Website configuration files belong to a separate Allsky Website installation.
+**Settings → Editor** opens the original Allsky editor for local/remote Website configuration and the app's `monitorable_logs.json`. The configured logs can refer to Allsky capture, periodic processing, Lighttpd and PHP-FPM.
 
 **System → System** shows the Allsky version, capture state, configured camera and available archive space. Host power controls and network settings belong to Home Assistant OS. In **Networking**, the Ethernet and Wi-Fi controls are marked as managed by Home Assistant. Use the link to **Settings → System → Network**. Existing links to the standalone network pages open an explanation.
 
@@ -134,7 +221,7 @@ Enable **Star Count** and **Clear Sky Indicator** in **Module Manager → Nightt
 
 ## Scope
 
-Version 0.0.38 retains USB ZWO capture on aarch64 HAOS and includes the experimental single-HQ RPi backend. The wizard selects supported cameras reported by native enumeration. The original WebUI retains USB ZWO refresh/model selection and ordinary settings saves for the selected backend. Physical CSI acceptance on HAOS remains pending. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+Version 0.0.39 retains USB ZWO capture on aarch64 HAOS and includes the experimental single-HQ RPi backend. The wizard selects supported cameras reported by native enumeration. The original WebUI retains USB ZWO refresh/model selection and ordinary settings saves for the selected backend. Physical CSI acceptance on HAOS remains pending. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
 Software acceptance exercises original native provisioning through Ingress, metadata and settings hardlinks, interrupted-install recovery, fresh CSI frame readiness, day/night/focus/dark processing, device-loss simulation and container restart. Native USB profile creation and camera replacement, native pages/assets, settings/overlay/chart/module writes, MQTT, archive products and persistent storage also pass their regression checks. Cold migration and independent rollback use the exact released 0.0.37 image and include negative corruption checks. These are isolated container tests, not an actual Supervisor backup/restore. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 

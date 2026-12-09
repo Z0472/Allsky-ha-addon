@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.39 — experimental
+
+- Use the built-in Home Assistant moon-and-stars sidebar icon (`mdi:weather-night`) and include a Czech quick-start guide in the app's Documentation tab.
+
+- Restore the original Allsky Local Website through authenticated Home Assistant Ingress, including its native configuration editor, latest image, galleries and persistent Website data. Retain the original Remote Website installer and upload scripts.
+- Repair internal links in System Messages, including Startrails Settings and messages saved before this update. Resolve the current Ingress path when rendering; keep true external links unchanged.
+- Show Logout as inactive in the original WebUI because Home Assistant manages authentication.
+- Retain the original Allsky archive and Website retention settings and end-of-night cleanup. The app keeps its existing 2 GiB capture reserve; this release does not introduce another archive-deletion policy or automatic camera-restart policy.
+- Include native Website/FTP, historical-message, Logout and exact-0.0.38 upgrade/rollback regression gates. Camera inputs in CI remain synthetic; physical HQ/IMX477 support on HAOS remains unverified.
+
 ## 0.0.38 — experimental
 
 - Include the original Allsky RPi capture backend and pinned Raspberry Pi camera userspace alongside USB ZWO. Initial CSI scope is one official HQ / IMX477 at index 0; physical CSI operation on HAOS remains unverified.

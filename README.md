@@ -4,21 +4,25 @@ Unofficial experimental integration of [Allsky](https://github.com/AllskyTeam/al
 
 ## Camera support
 
-- **USB ZWO** — Available in **0.0.38** for ARM64 Home Assistant OS. The existing USB capture, native profile creation and camera refresh/selection paths passed regression tests. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4 from earlier versions.
+- **USB ZWO** — Available in **0.0.39** for ARM64 Home Assistant OS. The existing USB capture, native profile creation and camera refresh/selection paths passed regression tests. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4 from earlier versions.
 - **Raspberry Pi HQ Camera (IMX477, CSI)** — Version **0.0.38** includes the original Allsky `capture_RPi` with pinned `rpicam-still` and `libcamera`. The initial experimental scope is **one official HQ / IMX477 at camera index 0**. Software tests run the native capture program and processing with synthetic camera input. **Physical CSI access, real images and exposure/gain behavior on HAOS have not been verified.** Installing this version does not establish that an HQ camera will work on your HAOS host.
 
 Other CSI sensors, multiple CSI cameras, CSI Refresh and changing an existing profile between USB ZWO and RPi are outside this release's accepted scope. The broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements) do not imply HAOS support.
 
 ## Install or update
 
-Version **0.0.38** is an experimental prebuilt ARM64 release. Software acceptance covers native CSI setup and capture with synthetic input, existing USB behavior, WebUI, MQTT and migration/rollback from the exact 0.0.37 image. Hardware acceptance remains separate. Stop the app and create a backup before updating.
+Version **0.0.39** is an experimental prebuilt ARM64 release. It restores the original Allsky Local/Remote Website configuration and publication paths, fixes System Messages links behind Home Assistant Ingress and makes standalone Logout inactive under HA. Software acceptance covers the original Website/FTP flow, native camera setup with synthetic input, WebUI, MQTT and migration/rollback from the exact 0.0.38 image. Hardware acceptance remains separate. Stop the app and create a backup before updating.
 
 1. In Home Assistant open the app/add-on store and add this repository: `https://github.com/Z0472/Allsky-ha-addon`.
-2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.38**.
+2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.39**.
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
 
 To focus the lens, open **Camera setup → Control Deck**, or choose **Open Allsky Control Deck** on the app landing page. The preview checks for a new camera frame every five seconds. [Focusing the camera](allsky_runtime/DOCS.md#focusing-the-camera).
+
+## Original Allsky Website
+
+In the original WebUI, enable **Use Local Website** under **Settings → Allsky Settings → Websites and Remote Server Settings**, then complete **configuration.json (local Allsky Website)** in **Settings → Editor**. Open **View** beside **Local: Enabled**. The Website remains inside authenticated Home Assistant Ingress; enabling it does not expose a public port. Remote Website uses its original destination settings, installer and upload scripts. [Configuration and publishing guide](allsky_runtime/DOCS.md#original-allsky-website).
 
 ## Add the Allsky image to your dashboard
 
@@ -31,6 +35,8 @@ Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposu
 [Example card YAML, refresh timing and troubleshooting](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
 
 ## Release notes
+
+Version **0.0.39** uses the original Allsky Website, galleries, settings editor, Remote Website installer and upload scripts, with Home Assistant paths and authentication. Existing Website settings, completed products and the latest local frame persist across app restart. Internal System Messages links also work for already-saved warnings; Logout is inactive because Home Assistant owns the session. Capture and Website retention continue to use the original Allsky policies. [Enable the original Website](allsky_runtime/DOCS.md#original-allsky-website) · [Storage and retention](allsky_runtime/DOCS.md#storage-and-retention).
 
 Version **0.0.38** adds the experimental HQ / IMX477 backend alongside USB ZWO. The first-start wizard lists cameras without taking an exposure; native capability acquisition follows confirmation. Interrupted fresh installation is recovered on restart, and CSI setup completes only after a frame from the current capture session is saved. Normal, day/night, focus and dark-frame paths are covered by software tests. Native RPi settings retain the original form and CSRF handling; unsafe capture argument values are rejected. [Camera support and CSI limits](allsky_runtime/DOCS.md#camera-support).
 
@@ -99,12 +105,12 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.38`
+`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.39`
 
-Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:14dc09b79c07fc2da927500fe45ab6da208bc4d0f7d5054bdc48640084a35b6b`.
+Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:363d6337b6cc038cb766a3b0c128b1a88ce0d0b6da08c698870a589a762b4d9f`.
 
-Source commit: `e61ed1f33470a73b4961223d7b162ca2f3d57a6c`.
-[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48271803217).
+Source commit: `b6fd206eef6de67c6e64c18ac20a9a1f488225c6`.
+[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48323990189).
 The [public verification workflow](.github/workflows/verify-image.yaml) checks an anonymous pull, the exact digest, ARM64 architecture and bundled runtime components.
 
 The integration's code is MIT licensed; upstream and third-party notices apply. See [third-party information](THIRD-PARTY-NOTICES.md).

@@ -1,5 +1,5 @@
 name: Allsky runtime preview
-version: "0.0.38"
+version: "0.0.39"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
 description: Experimental Allsky for ZWO USB and HQ/IMX477; physical CSI access on HAOS remains unverified
@@ -17,7 +17,7 @@ ports:
 ports_description:
   8100/tcp: Read-only presentation (trusted reverse proxy only)
 panel_admin: true
-panel_icon: mdi:telescope
+panel_icon: mdi:weather-night
 usb: true
 udev: true
 backup: cold
