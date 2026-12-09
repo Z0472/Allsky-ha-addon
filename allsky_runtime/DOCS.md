@@ -42,6 +42,12 @@ Původní příručka je dostupná přímo v nabídce **Allsky Documentation** v
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
+## Full original Allsky feature set — scope and compatibility
+
+This package retains the original Allsky WebUI, camera settings, native ZWO capture and experimental IMX477 capture, day/night and focus/dark processing, keograms/startrails/timelapses, archive, graphical Overlay Editor, Module Manager, Publish Data MQTT/HA Discovery, Highcharts/SQLite history, native Local and Remote Website, documentation, diagnostic helpers and existing support-archive browsing. The project does **not** substitute its own versions of these interfaces. Its additions are HAOS packaging, Ingress/authentication, persistent paths, camera first-start workflow and optional local-file dashboard image.
+
+The software is shipped as a complete upstream-based container, **not a guarantee that every feature behaves identically on every HAOS host**. CSI physical camera support, GPIO/I²C and Raspberry Pi OS host management remain outside verified coverage. Some auxiliary upstream utilities have explicit container limits; inspect the native Help and Helper Tools section and the release notes before relying on them. Actual ZWO operation has been observed on HAOS and the release pipeline exercises software paths with controlled fixtures.
+
 ## Changes in 0.0.39
 
 This update restores the original Local Website behind Home Assistant Ingress and the original local/remote Website configuration editor. Its code remains the pinned Allsky Website; configuration, completed products and the latest local image survive app restarts. The original remote installer and upload scripts are retained.

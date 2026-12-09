@@ -1,13 +1,41 @@
-# Allsky for Home Assistant
+# Allsky for Home Assistant OS
 
-Unofficial experimental integration of [Allsky](https://github.com/AllskyTeam/allsky) into Home Assistant OS. Allsky was originally created by Thomas Jacquin and is maintained by Allsky Team.
+**Run the original Allsky on Home Assistant OS — with its native WebUI, capture and processing, without installing a separate Raspberry Pi OS machine.**
 
-## Camera support
+This is an **unofficial, experimental Home Assistant App (formerly add-on)** that packages the pinned [Allsky project](https://github.com/AllskyTeam/allsky) for ARM64 HAOS. Allsky was created by Thomas Jacquin and is maintained by Allsky Team. The goal is to **preserve the complete upstream Allsky experience wherever it is compatible with a supervised container**, not to reimplement the application.
 
-- **USB ZWO** — Available in **0.0.39** for ARM64 Home Assistant OS. The existing USB capture, native profile creation and camera refresh/selection paths passed regression tests. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4 from earlier versions.
-- **Raspberry Pi HQ Camera (IMX477, CSI)** — Version **0.0.38** includes the original Allsky `capture_RPi` with pinned `rpicam-still` and `libcamera`. The initial experimental scope is **one official HQ / IMX477 at camera index 0**. Software tests run the native capture program and processing with synthetic camera input. **Physical CSI access, real images and exposure/gain behavior on HAOS have not been verified.** Installing this version does not establish that an HQ camera will work on your HAOS host.
+**Latest published release: 0.0.39** · [Install](#install-or-update) · [Screenshots](#screenshots--physical-haos-lab) · [Full app documentation](allsky_runtime/DOCS.md) · [Original Allsky documentation](https://allskyteam.github.io/allsky/allsky_guide/) · [Report an issue](https://github.com/Z0472/Allsky-ha-addon/issues)
 
-Other CSI sensors, multiple CSI cameras, CSI Refresh and changing an existing profile between USB ZWO and RPi are outside this release's accepted scope. The broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements) do not imply HAOS support.
+## What is included — original Allsky functionality
+
+The app includes the **full original Allsky software stack and its principal native interfaces**. These are not custom substitutes: the pinned upstream implementations are reused, with narrowly scoped adaptations for Home Assistant's authentication, storage paths, service lifecycle and device constraints.
+
+| Original Allsky component | Included in the HA app |
+| --- | --- |
+| **Live View and Allsky WebUI** | Native camera settings, day/night status, notices, help and original administration screens through authenticated HA Ingress |
+| **Image capture** | Native ZWO ASI USB acquisition, plus experimental native Raspberry Pi HQ / IMX477 CSI backend |
+| **Image processing** | Original day/night and focus/dark workflows, post-processing pipeline and saved native modules |
+| **Image products and archive** | Original daily keograms, startrails, timelapses, thumbnails and dated image archive |
+| **Overlay Editor** | Original graphical overlay editing, configuration and activation, retained across app restarts |
+| **Module Manager** | Original day/night flow editor, module settings and Test Module action |
+| **MQTT and integrations** | Original Publish Data module, MQTT/HA Discovery and the module's native output capabilities |
+| **Charts and statistics** | Original Highcharts-based Chart Manager and SQLite-backed history |
+| **Original Allsky Website** | Local Website with its original pages, galleries and configuration Editor; native Remote Website installer and upload scripts |
+| **Help and diagnostics** | Original bundled documentation, Helper Tools and accessible existing support archives |
+
+**Home Assistant-specific integration:** prebuilt ARM64 image, first-camera setup wizard, sidebar/Ingress access, persistent app data, camera preview, optional latest-image export to HA Local file, and an optional separate read-only presentation. Protection Mode stays enabled.
+
+### Compatibility: packaged does not mean every host feature is available
+
+The table describes **what ships and what was exercised in software tests**, not universal feature parity with a Raspberry Pi OS installation. We intentionally keep original Allsky source and behavior, but the following limits matter:
+
+- **Verified physical lab:** USB ZWO on a Raspberry Pi 4 running HAOS. Release CI also exercises original first install, camera selection/refresh, WebUI, image products, MQTT, Local/Remote Website (including isolated FTP), migration and rollback using controlled fixtures.
+- **Experimental CSI:** the original `capture_RPi`, `rpicam-still` and `libcamera` are included. The initial scope is one official HQ / IMX477 at index 0. Actual CSI access, exposures and gain controls on physical HAOS **have not been verified**; other CSI sensors and switching existing ZWO ↔ RPi profiles are not accepted yet.
+- **Host-only operations:** GPIO/I²C accessories, Raspberry Pi OS-specific systemd/network/power operations and hardware support-archive generation are not generally available inside HAOS. Network and host management belong to Home Assistant.
+- **Some auxiliary actions remain limited:** four Helper Tools generators and standalone host support collection have documented restrictions; the native Remote Website installation requires a one-time shell action. Other upload protocols are included upstream but only FTP was exercised end to end in release CI.
+- **Storage policy remains upstream:** automatic end-of-night archive cleanup and separate Website retention settings remain original Allsky. The app stops capture below its 2 GiB free-space threshold; this is not a storage quota or automatic cleanup/recovery service.
+
+See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [the exact 0.0.39 release evidence](https://github.com/Z0472/ha-allsky/blob/main/docs/RELEASE-0.0.39.md). **This is not an official Allsky Team or Home Assistant release.**
 
 ## Install or update
 
