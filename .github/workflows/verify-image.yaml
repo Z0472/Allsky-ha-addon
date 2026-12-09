@@ -11,14 +11,33 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04-arm
+    env:
+      RELEASE_VERSION: "0.0.38"
+      EXPECTED_DIGEST: sha256:14dc09b79c07fc2da927500fe45ab6da208bc4d0f7d5054bdc48640084a35b6b
     steps:
       - name: Pull public image without credentials
+        shell: bash
         run: |
           set -euo pipefail
+          [[ "$EXPECTED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           export DOCKER_CONFIG="$(mktemp -d)"
-          image=ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.37
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          image="ghcr.io/z0472/allsky-ha-addon-aarch64:$RELEASE_VERSION"
           docker pull "$image"
           test "$(docker image inspect -f '{{.Os}}/{{.Architecture}}' "$image")" = linux/arm64
-          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx 'ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:3485113e8269102471a3d64118b7d176ff45e13a05ecaa5f351db83244f16b80'
-          docker run --rm --network none --entrypoint /bin/bash "$image" -ec 'test -r /opt/ha-web/native_camera.py; test -r /opt/ha-web/dashboard_snapshot.py; test -x /opt/upstream/bin/capture_ZWO; test -f /opt/upstream/html/js/highcharts/code/highcharts.js; test -f /opt/allsky/modules/allsky_publishdata.py'
+          docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx "ghcr.io/z0472/allsky-ha-addon-aarch64@$EXPECTED_DIGEST"
+          docker run --rm --network none --entrypoint /bin/bash "$image" -ec '
+            test -r /opt/ha-web/native_camera.py
+            test -r /opt/ha-web/camera_inventory.py
+            test -r /opt/ha-web/first_camera_transaction.py
+            test -r /opt/ha-web/dashboard_snapshot.py
+            test -x /opt/upstream/bin/capture_ZWO
+            test -x /opt/upstream/bin/capture_RPi
+            test -x /usr/bin/rpicam-still
+            test ! -e /usr/local/bin/rpicam-still
+            test -r /opt/csi-evidence/packages.tsv
+            test -f /opt/upstream/html/js/highcharts/code/highcharts.js
+            test -f /opt/allsky/modules/allsky_publishdata.py
+          '
           docker run --rm --network none --workdir /opt/ha-web --entrypoint python3 "$image" -c 'from activation import coordinates, native_coordinates; assert coordinates("49.5N", "16.25W") == (49.5, -16.25); assert native_coordinates(49.5, -16.25) == ("49.5N", "16.25W")'
+          docker run --rm --network none --workdir /opt/ha-web --entrypoint python3 "$image" -c 'from camera_inventory import rpi_listing_choices; assert rpi_listing_choices("No cameras available!") == []; assert rpi_listing_choices("0 : imx477 [4056x3040 12-bit RGGB] (/synthetic-ci/imx477)") == [{"number": 0, "type": "RPi", "model": "HQ"}]'

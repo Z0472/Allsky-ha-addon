@@ -1,8 +1,8 @@
 name: Allsky runtime preview
-version: "0.0.37"
+version: "0.0.38"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental native ZWO acquisition candidate; automatic first-camera provisioning on capture opt-in
+description: Experimental Allsky for ZWO USB and HQ/IMX477; physical CSI access on HAOS remains unverified
 stage: experimental
 arch:
   - aarch64

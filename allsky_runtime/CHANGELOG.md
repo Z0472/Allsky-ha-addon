@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.38 — experimental
+
+- Include the original Allsky RPi capture backend and pinned Raspberry Pi camera userspace alongside USB ZWO. Initial CSI scope is one official HQ / IMX477 at index 0; physical CSI operation on HAOS remains unverified.
+- Select cameras by identity in first setup. List CSI cameras without taking an exposure before confirmation, then use native capability and profile generation.
+- Recover interrupted fresh installation after restart and preserve existing camera profiles. Complete CSI setup only after a saved frame from the current capture session, including native focus and dark-frame modes.
+- Retain the original RPi settings form and native session/CSRF checks. Reject control characters in capture values, apostrophes in quoted filenames/tuning paths and arbitrary extra capture arguments.
+- Pass software acceptance for native CSI setup/capture with synthetic input, USB ZWO regression, WebUI, MQTT, archive products and exact-0.0.37 cold migration/independent rollback. These tests do not establish physical CSI support or actual HA Supervisor backup/restore.
+- Keep existing Protection Mode, device/group/port grants, image package, persistent paths and app slug. CSI Refresh, multiple CSI cameras, other sensors and replacement between ZWO/RPi backends remain outside the accepted scope.
+
 ## 0.0.37
 
 - Restore **Camera Type → Refresh** in the original Allsky WebUI for an existing USB ZWO installation. The app reads the connected cameras again when you save.
@@ -89,4 +98,4 @@
 - Existing native archive, selected settings, module editing and MQTT integration retained.
 - Source-only ARM64 runtime candidate CI [#55](https://github.com/Z0472/ha-allsky/actions/runs/47803222965) passed. Full native editor and physical acceptance remain open.
 
-Store documentation and metadata checks are development-only additions; no new runtime version or release has been authorized.
+Entries marked as candidates describe earlier development milestones.

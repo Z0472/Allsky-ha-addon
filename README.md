@@ -4,17 +4,17 @@ Unofficial experimental integration of [Allsky](https://github.com/AllskyTeam/al
 
 ## Camera support
 
-- **USB ZWO** — Capture is available in the published **0.0.37** app for ARM64 Home Assistant OS. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4.
-- **Raspberry Pi HQ Camera (IMX477, CSI)** — The experimental ARM64 build runs the original Allsky `capture_RPi` with `rpicam-still` and `libcamera`. The tests verify the IMX477 tuning file and the exposure and gain controls reported for a simulated camera. The first image from a physical HQ camera and confirmation that exposure and gain respond on a Pi 4 running HAOS are still pending. The CSI build is separate from the published app.
+- **USB ZWO** — Available in **0.0.38** for ARM64 Home Assistant OS. The existing USB capture, native profile creation and camera refresh/selection paths passed regression tests. The gallery below shows an ASI120MM Mini on a Raspberry Pi 4 from earlier versions.
+- **Raspberry Pi HQ Camera (IMX477, CSI)** — Version **0.0.38** includes the original Allsky `capture_RPi` with pinned `rpicam-still` and `libcamera`. The initial experimental scope is **one official HQ / IMX477 at camera index 0**. Software tests run the native capture program and processing with synthetic camera input. **Physical CSI access, real images and exposure/gain behavior on HAOS have not been verified.** Installing this version does not establish that an HQ camera will work on your HAOS host.
 
-Other Raspberry Pi and Arducam CSI modules are listed in the [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements). The published HAOS app uses the ZWO USB driver.
+Other CSI sensors, multiple CSI cameras, CSI Refresh and changing an existing profile between USB ZWO and RPi are outside this release's accepted scope. The broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements) do not imply HAOS support.
 
 ## Install or update
 
-Version **0.0.37** is available as a prebuilt ARM64 image. It passed container CI and an anonymous registry pull.
+Version **0.0.38** is an experimental prebuilt ARM64 release. Software acceptance covers native CSI setup and capture with synthetic input, existing USB behavior, WebUI, MQTT and migration/rollback from the exact 0.0.37 image. Hardware acceptance remains separate. Stop the app and create a backup before updating.
 
 1. In Home Assistant open the app/add-on store and add this repository: `https://github.com/Z0472/Allsky-ha-addon`.
-2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.37**.
+2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.38**.
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
 
@@ -31,6 +31,8 @@ Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposu
 [Example card YAML, refresh timing and troubleshooting](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
 
 ## Release notes
+
+Version **0.0.38** adds the experimental HQ / IMX477 backend alongside USB ZWO. The first-start wizard lists cameras without taking an exposure; native capability acquisition follows confirmation. Interrupted fresh installation is recovered on restart, and CSI setup completes only after a frame from the current capture session is saved. Normal, day/night, focus and dark-frame paths are covered by software tests. Native RPi settings retain the original form and CSRF handling; unsafe capture argument values are rejected. [Camera support and CSI limits](allsky_runtime/DOCS.md#camera-support).
 
 Version **0.0.37** restores **Camera Type → Refresh** in the original Allsky WebUI. After replacing a supported USB ZWO, save **Refresh** to detect it. If several different ZWO models are connected, use **Camera Model** to select one. [Changing the camera after initial setup](allsky_runtime/DOCS.md#changing-the-camera-after-initial-setup).
 
@@ -97,11 +99,12 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.37`
+`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.38`
 
-Verified immutable image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:3485113e8269102471a3d64118b7d176ff45e13a05ecaa5f351db83244f16b80`.
+Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:14dc09b79c07fc2da927500fe45ab6da208bc4d0f7d5054bdc48640084a35b6b`.
 
-Source commit: `94e990992e8a04fd965db530b1bc551ede2d0959`.
-[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48100343373).
+Source commit: `e61ed1f33470a73b4961223d7b162ca2f3d57a6c`.
+[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48271803217).
+The [public verification workflow](.github/workflows/verify-image.yaml) checks an anonymous pull, the exact digest, ARM64 architecture and bundled runtime components.
 
 The integration's code is MIT licensed; upstream and third-party notices apply. See [third-party information](THIRD-PARTY-NOTICES.md).

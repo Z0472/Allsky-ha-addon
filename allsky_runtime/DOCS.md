@@ -1,6 +1,14 @@
-# Allsky for Home Assistant — 0.0.37
+# Allsky for Home Assistant — 0.0.38
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.38
+
+The release includes the original RPi capture backend alongside USB ZWO. Its initial experimental CSI scope is **one official Raspberry Pi HQ / IMX477 at camera index 0**. Native first setup, capture, day/night processing, focus, dark frames, settings saves and container restarts passed software tests with synthetic camera input. USB ZWO regression tests also passed.
+
+**Physical CSI device access, genuine images and exposure/gain behavior on Home Assistant OS have not been verified.** This release is available for experimentation; it does not guarantee that an HQ camera will work on a particular HAOS host. Other CSI sensors, multiple CSI cameras, CSI Refresh and switching an existing profile between ZWO and RPi are outside the accepted scope. Keep Protection Mode enabled; this update adds no host-device, group or port grants.
+
+Before first-start confirmation the wizard only lists cameras. Native capability acquisition and profile creation follow the accepted request. A persistent installation journal allows an interrupted fresh setup to recover after restart without replacing an existing profile. CSI readiness requires a completed normal, focus or dark-frame save from the current capture session; an old image or startup notification cannot complete the wizard.
 
 ## Camera location and capture restart in 0.0.36
 
@@ -27,12 +35,12 @@ The **Clear messages** button works in the original Allsky WebUI opened through 
 
 ## New installation
 
-1. Connect the supported USB ZWO camera and stop any other app using it.
+1. Connect the supported USB ZWO camera and stop any other app using it. For the experimental HQ path, use a single official IMX477 at CSI index 0 and read the [CSI limits](#camera-support) before proceeding.
 2. Start this app and open its Web UI in Home Assistant.
-3. In the first-start wizard choose the detected camera, enter latitude and longitude (decimal dot or comma), and confirm start. Original Allsky scripts create the camera configuration. The choice to capture persists across app restarts. Wait for the first successful exposure before the wizard redirects; long exposures can take time. If capture exits early the wizard reports failure instead of completion. The native default diagnostic log level (1) is required for readiness confirmation; disabling native logging can prevent that confirmation.
+3. In the first-start wizard choose the detected camera, enter latitude and longitude (decimal dot or comma), and confirm start. Original Allsky scripts create the camera configuration. The choice to capture persists across app restarts. Wait for the first successful exposure before the wizard redirects; long exposures can take time. If capture exits early the wizard reports failure instead of completion. USB ZWO readiness uses the native default diagnostic log level (1); disabling native logging can prevent that confirmation. CSI readiness uses the completed frame from the current capture session.
 4. Open **Original Allsky WebUI** from Control Deck for Live View, camera settings, the image archive, Overlay Editor, Module Manager and Highcharts charts.
 
-Existing configured installations retain their configuration and current capture options. For the manual fallback, enter coordinates in the HA app options and set capture_enabled=true. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
+Existing configured installations retain their configuration and current capture options. For manual first-time USB setup, enter coordinates in the HA app options and set capture_enabled=true. Use the wizard for first-time HQ selection. To disable guided capture persistently, set both guided_setup and capture_enabled to false and restart the app.
 
 ## Focusing the camera
 
@@ -43,13 +51,17 @@ Existing configured installations retain their configuration and current capture
 
 ## Changing the camera after initial setup
 
-Open **Original Allsky WebUI → Settings → Allsky Settings**. After connecting or disconnecting a USB ZWO camera, select **Refresh** under **Camera Type**. Leave **Restart Allsky after saving changes, if needed?** checked and click **Save changes**. Submit the camera change on its own.
+For an existing USB ZWO profile, open **Original Allsky WebUI → Settings → Allsky Settings**. After connecting or disconnecting a USB ZWO camera, select **Refresh** under **Camera Type**. Leave **Restart Allsky after saving changes, if needed?** checked and click **Save changes**. Submit the camera change on its own.
 
 Refresh keeps the current model when it is still connected. If you replace it with a single different USB ZWO, check the new **Camera Model** after the refresh. With several different ZWO models connected, choose the one you want under **Camera Model** and save again. Verify a new image under **Open Allsky Control Deck → Last Frame**. If you deliberately clear the restart checkbox, use **Manage Allsky → Start** when you are ready to resume capture. If the same model is connected twice, disconnect one before choosing it. The app identifies models and camera numbers and cannot distinguish identical units by serial number.
 
 ### Camera support
 
-The published ARM64 app captures USB ZWO ASI cameras supported by its bundled SDK. Upstream Allsky also has an **RPi** capture program for supported CSI modules, including the Raspberry Pi HQ (IMX477), Module 3 (IMX708), Module 1 (OV5647), and selected Arducam sensors. The separate HAOS CSI experiment exercises the IMX477 path with simulated input. Physical CSI capture on HAOS still needs verification. The published 0.0.37 app includes the ZWO capture program only. [Camera list for the bundled Allsky revision](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements).
+The ARM64 app retains USB ZWO ASI capture through its bundled SDK. Version 0.0.38 also includes the original **RPi** capture program, `rpicam-still` and `libcamera` for experimental first-time selection of **one official HQ / IMX477 at index 0**.
+
+HQ software acceptance uses the real native program with explicitly synthetic camera metadata and image pixels. It does not verify HAOS device visibility, physical camera access or genuine sensor exposures. If the HQ is not listed or capture cannot start, inspect the app log; do not treat the presence of the RPi software as proof of hardware compatibility.
+
+Normal settings for an existing HQ profile can be saved through the original WebUI. **CSI Refresh and replacement of an existing profile between USB ZWO and RPi are not available.** Other Raspberry Pi or Arducam modules and multiple CSI cameras are outside this release's accepted scope, even when listed in the broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements).
 
 ## Settings editor, system and network
 
@@ -60,6 +72,8 @@ The published ARM64 app captures USB ZWO ASI cameras supported by its bundled SD
 ## Original settings, overlays and charts
 
 The original settings form saves native settings. Its restart checkbox and the original start/stop controls address the app-local camera worker; they do not manage the HA host. Capture must already have been enabled by the wizard or app options. The original overlay and chart handlers persist their configuration. Original Module Manager edits the native processing flows.
+
+For RPi capture settings, text values must fit on one line. Image filenames and day/night tuning paths cannot contain apostrophes or control characters; arbitrary extra capture arguments remain disabled. These checks also apply when capture starts from a saved profile.
 
 The Control Deck's older restricted draft editor remains separate. For native overlay editing use **Original Allsky WebUI → Overlay Editor**. Highcharts is included for the original Chart Manager.
 
@@ -120,8 +134,8 @@ Enable **Star Count** and **Clear Sky Indicator** in **Module Manager → Nightt
 
 ## Scope
 
-Version 0.0.37 provides USB ZWO capture on aarch64 HAOS. The experimental Raspberry Pi HQ Camera (IMX477, CSI) build runs `capture_RPi` with `rpicam-still` and `libcamera` on ARM64. Hardware acceptance still requires a real image and tests of exposure and gain on a Pi 4 with HAOS. The published wizard selects among detected USB ZWO cameras. The original WebUI supports changing an already configured USB ZWO camera. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+Version 0.0.38 retains USB ZWO capture on aarch64 HAOS and includes the experimental single-HQ RPi backend. The wizard selects supported cameras reported by native enumeration. The original WebUI retains USB ZWO refresh/model selection and ordinary settings saves for the selected backend. Physical CSI acceptance on HAOS remains pending. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
 
-Fresh native provisioning is tested with the original bootstrap scripts and simulated SDK inventory, including required `lastchanged` metadata, coordinates and configuration persistence. Container CI verifies native pages and assets, settings/overlay/chart/module writes, lifecycle requests, MQTT and persistent storage. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
+Software acceptance exercises original native provisioning through Ingress, metadata and settings hardlinks, interrupted-install recovery, fresh CSI frame readiness, day/night/focus/dark processing, device-loss simulation and container restart. Native USB profile creation and camera replacement, native pages/assets, settings/overlay/chart/module writes, MQTT, archive products and persistent storage also pass their regression checks. Cold migration and independent rollback use the exact released 0.0.37 image and include negative corruption checks. These are isolated container tests, not an actual Supervisor backup/restore. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 
 Liberation fonts retain legacy font names for compatibility; appearance can differ. Existing user fonts are preserved. Upstream and third-party notices remain applicable.
