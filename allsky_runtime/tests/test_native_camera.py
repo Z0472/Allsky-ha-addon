@@ -1,0 +1,131 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import Mock
+
+from native_camera import JOURNAL, change_camera, choose_camera, recover, snapshot
+from activation import camera_choices
+
+
+def inventory(*models):
+    return "".join(f"camera\tZWO\t{i}\t{name}\t0\t{name}\n" for i, name in enumerate(models))
+
+
+class CameraChangeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.state = Path(tmp.name)
+        self.config = self.state / "config"
+        self.config.mkdir()
+        self.old = {"cameratype": "ZWO", "cameramodel": "A", "cameranumber": 0,
+                    "latitude": "49N", "longitude": "16E", "daytimeoverlay": "custom.json"}
+        self.profile("A", self.old)
+        self.old_options = '[{"name":"cameramodel"}]'
+        (self.config / "options.json").write_text(self.old_options)
+        self.inventory = inventory("A")
+        (self.config / "connected_cameras.txt").write_text(self.inventory)
+        self.stop, self.start, self.variables = Mock(), Mock(), Mock()
+
+    def profile(self, model, settings):
+        for stem, data in [("settings", settings), ("cc", {"cameraType": "ZWO", "cameraModel": model,
+                                                           "cameraNumber": settings["cameranumber"]})]:
+            generic = self.config / (stem + ".json")
+            generic.unlink(missing_ok=True)
+            specific = self.config / (stem + "_ZWO_" + model + ".json")
+            specific.write_text(json.dumps(data))
+            generic.hardlink_to(specific)
+
+    def operation(self, model=None, number=None, run=None, restart=True):
+        def native(args, timeout):
+            if args[0].endswith('/zwo-inventory'):
+                return self.inventory
+            if args[0].endswith('/createAllskyOptions.php'):
+                caps = json.loads(Path(args[args.index("--cc-file") + 1]).read_text())
+                Path(args[args.index("--options-file") + 1]).write_text(json.dumps(caps["cameraModels"]))
+                return ""
+            self.assertIn("WebUI", args)
+            selected = args[-1]
+            index = int(args[args.index("cameranumber") + 3])
+            self.profile(selected, dict(cameratype="ZWO", cameramodel=selected, cameranumber=index,
+                                        latitude="49N", longitude="16E", daytimeoverlay="default"))
+            return ""
+        return change_camera(dict(model=model, number=number, restart=restart), self.state, Path("/native"),
+                             run or native, True, self.stop, self.start, self.variables)
+
+    def test_refresh_same_with_additional_camera_then_select(self):
+        self.inventory = inventory("B", "A")
+        self.operation()
+        s = json.loads((self.config / "settings.json").read_text())
+        self.assertEqual((s["cameramodel"], s["cameranumber"], s["daytimeoverlay"]), ("A", 1, "custom.json"))
+        self.operation("B", restart=False)
+        s = json.loads((self.config / "settings.json").read_text())
+        self.assertEqual((s["cameramodel"], s["cameranumber"]), ("B", 0))
+        self.assertTrue((self.config / "settings.json").samefile(self.config / "settings_ZWO_B.json"))
+        self.start.assert_called_once()  # only the checked restart
+        self.assertTrue(s["lastchanged"])
+
+    def test_refresh_adopts_single_replacement(self):
+        self.inventory = inventory("B")
+        self.operation()
+        self.assertEqual(json.loads((self.config / "settings.json").read_text())["cameramodel"], "B")
+        self.assertEqual(json.loads((self.config / "settings_ZWO_A.json").read_text()), self.old)
+
+    def test_multiple_replacements_refresh_lists_without_changing_active_profile(self):
+        self.inventory = inventory("B", "C")
+        self.assertIn("Select", self.operation())
+        choices = json.loads((self.config / "options.json").read_text())
+        self.assertEqual([o["value"] for o in choices], ["A", "B", "C"])
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        self.stop.assert_not_called()
+        self.start.assert_not_called()
+
+    def test_no_devices_stale_selection_or_duplicate_never_stops_capture(self):
+        for attached, model, number in [((), None, None), (("B",), "A", None),
+                                        (("B","B"), "B", 1), (("B",), "B", 2)]:
+            self.inventory = inventory(*attached)
+            with self.subTest(attached=attached), self.assertRaises(ValueError):
+                self.operation(model, number)
+        self.stop.assert_not_called()
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        self.assertFalse((self.state / JOURNAL).exists())
+
+    def test_failed_native_rebuild_restores_data_hardlinks_inventory_and_resumes(self):
+        def failing(args, timeout):
+            if args[0].endswith('/zwo-inventory'):
+                return inventory("A", "B")
+            (self.config / "options.json").write_text("partial")
+            self.profile("B", dict(cameratype="ZWO", cameramodel="B", cameranumber=1))
+            raise RuntimeError("camera probe failed")
+        with self.assertRaisesRegex(RuntimeError, "camera probe failed"):
+            self.operation("B", run=failing)
+        self.assertEqual((self.config / "options.json").read_text(), self.old_options)
+        self.assertEqual((self.config / "connected_cameras.txt").read_text(), inventory("A"))
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        for stem in ("settings", "cc"):
+            self.assertTrue((self.config / (stem+".json")).samefile(self.config / (stem+"_ZWO_A.json")))
+            self.assertFalse((self.config / (stem+"_ZWO_B.json")).exists())
+        self.start.assert_called_once()
+        self.assertFalse((self.state / JOURNAL).exists())
+
+    def test_recover_interrupted_rebuild(self):
+        snapshot(self.state, "A", "B")
+        (self.config / "settings_ZWO_A.json").write_text("invalid")
+        (self.config / "cc.json").unlink()
+        (self.config / "cc_ZWO_B.json").write_text("partial")
+        recover(self.state)
+        recover(self.state)
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        self.assertTrue((self.config / "cc.json").samefile(self.config / "cc_ZWO_A.json"))
+        self.assertFalse((self.config / "cc_ZWO_B.json").exists())
+
+    def test_reject_unknown_data_or_paths(self):
+        with self.assertRaises(ValueError):
+            self.operation("../wrong")
+        with self.assertRaises(ValueError):
+            choose_camera(camera_choices(inventory("B","B")), "A", None, None)
+
+
+if __name__ == '__main__':
+    unittest.main()
