@@ -1,0 +1,115 @@
+"""Discover original camera backends without overwriting active configuration."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from activation import camera_choices
+
+HOME = Path("/opt/runtime/allsky")
+
+
+def rpi_choices(inventory):
+    """First CSI scope: official HQ/IMX477 at index zero; preserve native rows."""
+    result = []
+    indices = []
+    for line in inventory.splitlines():
+        if not line or line.startswith("#") or line.startswith("libcamera\t"):
+            continue
+        fields = line.split("\t")
+        if (len(fields) != 17 or fields[:2] != ["camera", "RPi"]
+                or not re.fullmatch(r"[0-9]", fields[2])):
+            raise ValueError("Invalid native RPi camera inventory")
+        indices.append(int(fields[2]))
+        if fields[2] == "0" and fields[3] == "imx477" and fields[5] == "HQ":
+            if fields[6:8] != ["3040", "4056"]:
+                raise ValueError("Unexpected HQ sensor dimensions")
+            result.append({"number": 0, "type": "RPi", "model": "HQ"})
+    if len(indices) > 1:
+        raise ValueError("Only one CSI camera is supported in this candidate")
+    return result
+
+
+def rpi_listing_choices(listing):
+    """Read the CLI's enumeration only; this command must never take an exposure."""
+    cameras = []
+    for line in listing.splitlines():
+        if not re.match(r"^[0-9]+\s*:", line):
+            continue
+        match = re.fullmatch(r"([0-9]+)\s*:\s*([A-Za-z0-9_-]+)\s+\[([0-9]+)x([0-9]+)(?: [^\]\r\n]+)?\]\s+\([^\r\n]+\)\s*", line)
+        if not match:
+            raise ValueError("Invalid RPi camera listing")
+        cameras.append(match.groups())
+    if len(cameras) > 1:
+        raise ValueError("Only one CSI camera is supported in this candidate")
+    if cameras == [("0", "imx477", "4056", "3040")]:
+        return [{"number": 0, "type": "RPi", "model": "HQ"}]
+    return []
+
+
+def rpi_discover(run, home):
+    cli = shutil.which("rpicam-still")
+    if not cli or not (Path(home) / "bin/capture_RPi").is_file():
+        return []
+    # Combine CLI stderr and stdout exactly as upstream discovery does.
+    listing = run(["/bin/bash", "-c", 'exec "$1" --list-cameras --verbose 2>&1', "_", cli], 20)
+    return rpi_listing_choices(listing)
+
+
+def rpi_inventory(run, home, state):
+    """Collect native capabilities after explicit capture/setup consent only."""
+    home, state = Path(home), Path(state)
+    if not rpi_discover(run, home):
+        return ""
+    cli = shutil.which("rpicam-still")
+    with tempfile.TemporaryDirectory(prefix=".rpi-inventory-", dir=state) as d:
+        isolated = Path(d)
+        for name in ("variables.sh", "scripts", "version", "config_repo", "bin"):
+            (isolated / name).symlink_to(home / name)
+        (isolated / "tmp").mkdir()
+        (isolated / "config").mkdir()
+        shutil.copyfile(home / "config_repo/RPi_camera_info.txt.repo",
+                        isolated / "config/RPi_camera_info.txt")
+        args = ["/usr/bin/env", "-u", "ALLSKY_VARIABLE_SET",
+                "ALLSKY_HOME=" + str(isolated), "/bin/bash",
+                str(home / "scripts/utilities/getRPiCameraInfo.sh"),
+                "--cmd", cli, "--info-only"]
+        output = run(args, 50)
+        native = (isolated / "config/connected_cameras.txt").read_text()
+        if output != native:
+            raise ValueError("RPi discovery output differs from native inventory")
+        rpi_choices(native)
+        return native
+
+
+def selected_inventory(run, home, state, backend):
+    if backend == "ZWO":
+        raw = run([str(Path(home) / "bin/zwo-inventory")], 15)
+        return raw, camera_choices(raw)
+    if backend == "RPi":
+        raw = rpi_inventory(run, home, state)
+        return raw, rpi_choices(raw)
+    raise ValueError("Unsupported camera type")
+
+
+def discover(run, home, state):
+    choices, errors = [], []
+    for backend in ("ZWO", "RPi"):
+        try:
+            if backend == "RPi":
+                # The upstream capability helper takes a real metadata exposure.
+                # A waiting first-start page must only enumerate camera names.
+                found = rpi_discover(run, home)
+            else:
+                _, found = selected_inventory(run, home, state, backend)
+            choices.extend(found)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            # One failing backend must not hide a connected camera of the other type.
+            print(f"{backend} camera discovery failed: {type(exc).__name__}",
+                  file=sys.stderr, flush=True)
+            errors.append(backend)
+    if not choices and errors:
+        raise RuntimeError("Camera discovery unavailable: " + ", ".join(errors))
+    return choices
