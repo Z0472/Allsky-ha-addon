@@ -37,6 +37,18 @@ The table describes **what ships and what was exercised in software tests**, not
 
 See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [the exact 0.0.39 release evidence](https://github.com/Z0472/ha-allsky/blob/main/docs/RELEASE-0.0.39.md). **This is not an official Allsky Team or Home Assistant release.**
 
+## Complete app source and reuse
+
+**The full Home Assistant adapter source for the published 0.0.39 image is available in this repository**, including the [Dockerfile](allsky_runtime/Dockerfile), startup and provisioning scripts, [upstream compatibility adaptations](allsky_runtime/patch-runtime.py), WebUI/Ingress integration, MQTT and image export, and [automated tests](allsky_runtime/tests/). This is a source release, not just an App Store manifest.
+
+- You may **clone or fork** this project, review the implementation and use or modify it under the MIT license while retaining all required copyright and third-party notices.
+- **Upstream Allsky and Allsky Modules are not vendored here.** The Dockerfile fetches the corresponding projects at pinned commit IDs. This project integrates the originals rather than replacing their WebUI and processing modules.
+- **Public repo is a distribution/source snapshot.** Maintainer-controlled releases are the only releases of this app; third-party forks and their own version numbers cannot overwrite our published GHCR image or alter an installed app.
+- Source code is taken from the tested 0.0.39 release commit; one test fixture IP address was anonymized. Private lab notes, internal infrastructure, historical prototypes and private release workflows are intentionally excluded.
+- This is **unofficial** and remains experimental. External contributions and independent follow-on development are welcome, but there is no promise of automatic merging, ongoing maintenance or transfer of release credentials.
+
+See [source release and build notes](SOURCE-0.0.39.md) for precise provenance, dependencies and independent-build instructions.
+
 ## Install or update
 
 Version **0.0.39** is an experimental prebuilt ARM64 release. It restores the original Allsky Local/Remote Website configuration and publication paths, fixes System Messages links behind Home Assistant Ingress and makes standalone Logout inactive under HA. Software acceptance covers the original Website/FTP flow, native camera setup with synthetic input, WebUI, MQTT and migration/rollback from the exact 0.0.38 image. Hardware acceptance remains separate. Stop the app and create a backup before updating.
