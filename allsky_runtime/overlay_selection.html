@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Allsky overlay selection</title></head>
+<body><p><a href="./">Back to Allsky</a></p><h1>Native overlay selection</h1>
+<p>Choose an eligible day or night template. Changes are staged only and applied on the next add-on restart. This is not the graphical overlay editor.</p>
+<p id="selection-status" role="status" aria-live="polite">Loading selection...</p>
+<button type="button" id="selection-refresh">Refresh review</button>
+<button type="button" id="selection-provision" disabled>Create inactive user template</button>
+<fieldset id="selection-slots" disabled><legend>Template selection</legend>
+<label><input type="checkbox" id="slot-daytimeoverlay"> Day <span id="target-daytimeoverlay"></span></label>
+<label><input type="checkbox" id="slot-nighttimeoverlay"> Night <span id="target-nighttimeoverlay"></span></label>
+<button type="button" id="selection-stage" disabled>Stage selected change</button></fieldset>
+<script src="./overlay_selection.js" defer></script></body></html>

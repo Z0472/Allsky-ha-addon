@@ -1,0 +1,54 @@
+#!/bin/bash
+# Native PHP supplies decimal latitude and longitude to sunwait, which requires
+# compass suffixes. Adapt only its known poll/list commands.
+sunwait=/opt/upstream/bin/sunwait
+decimal='^[+-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)$'
+event='^(rise|set)$'
+twilight='^(civil|daylight)$'
+case $# in
+    5) [[ $1 == list && ( ( $2 == angle && $3 =~ $decimal ) ||
+                           ( $2 =~ $event && $3 =~ $twilight ) ) ]] || exec "$sunwait" "$@" ;;
+    6) [[ $1 == list && $2 =~ $event && $3 == angle && $4 =~ $decimal ]] || exec "$sunwait" "$@" ;;
+    7) [[ $1 == poll && $2 == exit && $3 == set && $4 == angle && $5 =~ $decimal ]] || exec "$sunwait" "$@" ;;
+    *) exec "$sunwait" "$@" ;;
+esac
+
+latitude=${@: -2:1}
+longitude=${@: -1}
+if [[ $latitude == *[NSns] && $longitude == *[EWew] ]]; then
+    exec "$sunwait" "$@"
+fi
+
+convert_coordinate() {
+    local -n coordinate=$1
+    local limit=$2 positive=$3 negative=$4
+    local value=$coordinate direction=$positive suffix='' whole fraction
+    if [[ $value == *[NSEWnsew] ]]; then
+        suffix=${value: -1}
+        [[ ${suffix^^} == "$positive" || ${suffix^^} == "$negative" ]] || return 1
+        value=${value%?}
+        [[ $value != [+-]* ]] || return 1
+    fi
+    [[ $value =~ $decimal ]] || return 1
+    [[ $value != -* ]] || direction=$negative
+    value=${value#[+-]}
+    value=${value/,/.}
+    whole=${value%%.*}
+    # Drop leading zeros before the range check and bound bash integer arithmetic.
+    whole=${whole#"${whole%%[!0]*}"}
+    [[ ${#whole} -le 3 ]] || return 1
+    whole=$((10#${whole:-0}))
+    (( whole <= limit )) || return 1
+    if [[ $value == *.* ]] && (( whole == limit )); then
+        fraction=${value#*.}
+        [[ $fraction != *[1-9]* ]] || return 1
+    fi
+    if [[ -z $suffix ]]; then
+        coordinate="${value}${direction}"
+    fi
+}
+
+if convert_coordinate latitude 90 N S && convert_coordinate longitude 180 E W; then
+    exec "$sunwait" "${@:1:$#-2}" "$latitude" "$longitude"
+fi
+exec "$sunwait" "$@"
