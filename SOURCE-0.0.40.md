@@ -6,8 +6,8 @@ This source update packages the original Allsky inside the HAOS app, with an exp
 
 - App version: `0.0.40`.
 - Reviewed development snapshot: `Z0472/ha-allsky` commit `4fdd706dab75fc63d4af0c40dd3dfd229a3b2f44`.
-- Planned ARM64 tag: `ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.40`.
-- Immutable image digest: **pending successful registry publication**; this draft is not installation evidence.
+- Published ARM64 tag: `ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.40`.
+- Immutable image digest: `sha256:cff8190d71c379ab2e828579aa7d2ee3b7c2999834f49cea8dc953d705024e48`, verified by the main release workflow's pull-back check.
 - Original Allsky checkout: `AllskyTeam/allsky` commit `a3d160569849a883be8edce4c8e0106bd5e4197d` (unchanged from 0.0.39).
 - Original Modules checkout: `AllskyTeam/allsky-modules` commit `f4630db572c3e9e0edde3ed2365d5115ad14ac1c` (unchanged from 0.0.39).
 - Public runtime matches the reviewed adapter files except for the pre-existing anonymized private-LAN fixture in `allsky_runtime/tests/test_presentation.py` and public repository URLs/metadata.

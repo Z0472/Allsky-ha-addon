@@ -12,8 +12,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04-arm
     env:
-      RELEASE_VERSION: "0.0.39"
-      EXPECTED_DIGEST: sha256:363d6337b6cc038cb766a3b0c128b1a88ce0d0b6da08c698870a589a762b4d9f
+      RELEASE_VERSION: "0.0.40"
+      EXPECTED_DIGEST: sha256:cff8190d71c379ab2e828579aa7d2ee3b7c2999834f49cea8dc953d705024e48
     steps:
       - name: Pull public image without credentials
         shell: bash
@@ -32,6 +32,7 @@ jobs:
             test -r /opt/ha-web/first_camera_transaction.py
             test -r /opt/ha-web/dashboard_snapshot.py
             test -r /opt/upstream/html/allsky/index.php
+            grep -Fq "Updates via HA Apps only" /opt/upstream/html/index.php
             test -r /opt/upstream/html/allsky/functions.php
             test -x /opt/upstream/remoteWebsiteInstall.sh
             test -x /usr/bin/dialog
