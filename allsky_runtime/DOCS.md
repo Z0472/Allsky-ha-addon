@@ -1,52 +1,10 @@
-# Allsky for Home Assistant — 0.0.39
-
-## Rychlý začátek (česky)
-
-Tato dokumentace patří k doplňku **Allsky runtime preview 0.0.39**. Doplněk používá původní Allsky; Home Assistant zajišťuje jeho spuštění, přístup přes Ingress a trvalé uložení dat. Pod tímto přehledem je úplný podrobný návod v angličtině.
-
-### Aktualizace a první spuštění
-
-1. Před aktualizací doplněk zastavte a vytvořte jeho zálohu. V obchodě doplňků obnovte informace o repozitářích a aktualizujte na **0.0.39**.
-2. Nechte zapnutý **Protection Mode**, doplněk spusťte a otevřete **Web UI**. Stávající instalace používá uložené nastavení kamery.
-3. Pouze při nové instalaci projděte výběrem kamery, zadejte zeměpisnou polohu a potvrďte spuštění snímání. Pro změnu již nastavené USB ZWO kamery použijte původní nastavení kamery v Allsky.
-4. V postranním panelu HA má doplněk vestavěnou ikonu měsíce a hvězd **mdi:weather-night**. Pokud po aktualizaci vidíte staré zobrazení, znovu načtěte stránku Home Assistantu.
-
-USB ZWO prošlo softwarovými regresními testy. CSI je stále experimentální: počáteční rozsah je jedna oficiální Raspberry Pi HQ / IMX477 na indexu 0. Skutečné snímání CSI na fyzickém HAOS nebylo ověřeno.
-
-### Původní web Local a Remote
-
-Údaje **Local** a **Remote** v horním panelu Allsky označují prezentační weby. Kamera i administrační rozhraní mohou fungovat, i když jsou oba weby vypnuté.
-
-- **Local:** v původním WebUI otevřete **Settings → Allsky Settings → Websites and Remote Server Settings**, zapněte **Use Local Website** a uložte. V **Settings → Editor** vyberte **configuration.json (local Allsky Website)**, doplňte položky označené `XX_NEED_TO_UPDATE_XX` a uložte. Web otevřete přes **View** vedle **Local: Enabled**. Zůstává přístupný přes přihlášení do HA.
-- **Remote:** nejprve nastavte cílový server, přenosový protokol, přístupové údaje a adresář v původním nastavení Allsky. Jednorázovou instalaci provádí původní `/opt/runtime/allsky/remoteWebsiteInstall.sh --auto --text` ze shellu uvnitř doplňku, pod uživatelem `allsky`, s `ALLSKY_HOME=/opt/runtime/allsky` a `TERM=xterm`. Další konfiguraci upravujte přes původní **remote_configuration.json (remote Allsky Website)** v Editoru. Je potřeba vlastní hosting s PHP; instalátor nevytváří hosting ani doménu.
-
-Postup a nastavení popisuje také [původní návod Allsky Website](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/docs/source/allsky_guide/website.md). Ve verzi 0.0.39 fungují i odkazy ve starších systémových zprávách. **Logout** je v Allsky neaktivní, protože přihlášení spravuje Home Assistant.
-
-### Snímek na dashboardu HA
-
-V konfiguraci doplňku zapněte `dashboard_snapshot_enabled`, uložte a restartujte doplněk. Po dokončení další expozice přidejte v HA integraci **Local file** s cestou `/media/allsky/latest.jpg`, případně `/media/allsky/latest.png` podle formátu snímání. Na dashboard přidejte kartu **Picture entity** pro vzniklou kameru. Soubor se průběžně nahrazuje posledním hotovým snímkem.
-
-### Úložiště a uchování
-
-Původní nastavení **Days To Keep** (`daystokeep`) má pro archiv výchozí hodnotu **14** uložených datových adresářů. Aktualizace respektuje již uloženou hodnotu. Původní úklid probíhá při zpracování konce noci; **0** u archivu znamená uchovávat vše. Local a Remote Website mají vlastní limity **Days To Keep**, ve výchozím stavu **0**; limit archivu jejich kopie neomezuje.
-
-Dosavadní pojistka doplňku při méně než **2 GiB** volného místa zastaví snímání a periodické zpracování. Sama data nemaže a po uvolnění místa snímání automaticky neobnovuje. Volné místo zkontrolujte v **System → System**. Po vyřešení nedostatku místa lze použít původní **Manage Allsky → Start**. Dostatečnou kapacitu nelze zaručit pouze počtem uchovávaných nocí.
-
-Databázová historie má vlastní pravidla. V použitém původním Allsky může globální `daystokeep=0` u tabulek bez vlastního `purge_days` nastavit hranici promazání na aktuální čas; nejde zde o neomezené uchování. Podrobnosti jsou níže v části **Storage and retention**.
-
-### Dokumentace a diagnostika
-
-Původní příručka je dostupná přímo v nabídce **Allsky Documentation** ve WebUI. Pro diagnostiku otevřete také kartu **Protokol** doplňku v HA. Aktuální úplný návod lze vždy otevřít [přímo v repozitáři](https://github.com/Z0472/Allsky-ha-addon/blob/main/allsky_runtime/DOCS.md). Pokud karta Dokumentace v HA zůstává prázdná, obnovte informace v obchodě a znovu načtěte stránku; příčinu případné přetrvávající chyby je potřeba ověřit v požadavku HA na dokumentaci.
-
----
+# Allsky for Home Assistant — 0.0.40
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
 
-## Full original Allsky feature set — scope and compatibility
+## Changes in 0.0.40
 
-This package retains the original Allsky WebUI, camera settings, native ZWO capture and experimental IMX477 capture, day/night and focus/dark processing, keograms/startrails/timelapses, archive, graphical Overlay Editor, Module Manager, Publish Data MQTT/HA Discovery, Highcharts/SQLite history, native Local and Remote Website, documentation, diagnostic helpers and existing support-archive browsing. The project does **not** substitute its own versions of these interfaces. Its additions are HAOS packaging, Ingress/authentication, persistent paths, camera first-start workflow and optional local-file dashboard image.
-
-The software is shipped as a complete upstream-based container, **not a guarantee that every feature behaves identically on every HAOS host**. CSI physical camera support, GPIO/I²C and Raspberry Pi OS host management remain outside verified coverage. Some auxiliary upstream utilities have explicit container limits; inspect the native Help and Helper Tools section and the release notes before relying on them. Actual ZWO operation has been observed on HAOS and the release pipeline exercises software paths with controlled fixtures.
+The native Allsky WebUI now shows **Updates via HA Apps only** next to its upstream version. A newer upstream Allsky release can still be announced, but it does not install in the HAOS app. Update the tested HA app via Home Assistant. The pinned original Allsky and modules, physical camera behavior, and persistent storage layout remain unchanged from 0.0.39.
 
 ## Changes in 0.0.39
 
@@ -214,6 +172,8 @@ A broker can run on another Home Assistant machine. Use its LAN address and MQTT
 For the official Mosquitto app on the same Home Assistant machine, use MQTT Host `core-mosquitto`, port `1883` and SSL off for the internal non-TLS listener. Create a dedicated login in the broker's Logins options or use an account on that Home Assistant. Enter the same credentials in Publish Data and connect Home Assistant's MQTT integration to this broker. Do not use `localhost`, which would address the Allsky container itself.
 
 ## Updates
+
+The original Allsky WebUI can still report that a **newer upstream Allsky version** exists. This is informational only: the native version header displays **Updates via HA Apps only**. Allsky and its modules are pinned inside the tested app image. Do **not** run the original Allsky install/upgrade scripts inside this container. A newer upstream release does not change the running app until a new image has been built, checked and published.
 
 Update through the Home Assistant app store, not Allsky's host installer/updater. Stop the app and create a backup before updating. Restart after the update and open the Web UI. The existing allsky_runtime slug and persistent data paths are unchanged. Installing this repository app alongside an older local app creates separate storage; automatic transfer between their Supervisor IDs is not implemented. Do not run both with the same camera or MQTT identity.
 

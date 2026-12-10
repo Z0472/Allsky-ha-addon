@@ -58,6 +58,9 @@ for page,marker in {"live_view":"liveview-root","list_days":"20261206","configur
     assert "</html>" in body.lower(),page
     assert "Fatal error" not in body,page
     assert "csrf-token" in body,page
+    # A new upstream release must not appear as an in-container update action.
+    assert "Updates via HA Apps only" in body, (page, "missing pinned upstream notice")
+    assert "ha-allsky-app-update-guidance" in body, page
 for path in ["js/jquery/dist/jquery.min.js","js/highcharts/code/highcharts.js","css/allsky.css"]:
     code,body=request(path)
     assert code==200 and len(body)>100,(path,code)

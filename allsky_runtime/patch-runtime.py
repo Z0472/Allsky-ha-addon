@@ -503,6 +503,23 @@ s = s.replace(old, '''\t\t\t\t\t\t\t\t\t<?php if (defined('HA_ALLSKY_NATIVE_INGR
 \t\t\t\t\t\t\t\t\t<?php } ?>''', 1)
 p.write_text(s)
 
+# The native Allsky version check is informational in a Home Assistant app.
+# Keep the upstream version/availability styling, but make the supported
+# upgrade route explicit on every native WebUI page.  Never launch install.sh.
+p = root / "html/index.php"
+s = p.read_text()
+old = '\treturn "<span $more>" . ALLSKY_VERSION . "</span>";'
+assert s.count(old) == 1, "Upstream native version renderer changed"
+s = s.replace(old, """\tif (defined('HA_ALLSKY_NATIVE_INGRESS')) {
+        return "<span $more>" . ALLSKY_VERSION . "</span>"
+            . '<span class="ha-allsky-app-update-guidance" '
+            . 'title="The bundled Allsky version is pinned to the Home Assistant app image. A newer upstream release cannot be installed from this WebUI. Back up and update the app in Home Assistant Settings - Apps when a tested app release is available." '
+            . 'style="font-size:0.72em;opacity:.85;margin-left:6px;white-space:nowrap;">'
+            . 'Updates via HA Apps only</span>';
+    }
+""" + old, 1)
+p.write_text(s)
+
 # Keep the common native status bar, while skipping the standalone host probes
 # that target elements in the upstream System diagnostics page.
 p = root / "html/js/allsky.js"

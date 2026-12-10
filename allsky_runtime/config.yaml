@@ -1,5 +1,5 @@
 name: Allsky runtime preview
-version: "0.0.39"
+version: "0.0.40"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
 description: Experimental Allsky for ZWO USB and HQ/IMX477; physical CSI access on HAOS remains unverified

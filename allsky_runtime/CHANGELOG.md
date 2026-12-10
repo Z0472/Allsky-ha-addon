@@ -1,8 +1,13 @@
 # Changelog
 
-## 0.0.39 — experimental
+## 0.0.40 — experimental
 
-- Use the built-in Home Assistant moon-and-stars sidebar icon (`mdi:weather-night`) and include a Czech quick-start guide in the app's Documentation tab.
+- Keep the original Allsky source and modules pinned to the same commits as 0.0.39; no camera/CSI or capture change.
+- Show **Updates via HA Apps only** alongside the pinned Allsky version in the original WebUI. The upstream new-release indicator remains informational; do not run in-place Allsky upgrades inside HAOS.
+- Apply the HA-only version guidance at image build using the exact upstream anchor, with a matching native Ingress regression test. Upstream files are never modified in the upstream repository.
+- Keep the existing app slug, data/backup behavior, Protection Mode and all original camera settings; physical CSI hardware acceptance remains pending.
+
+## 0.0.39 — experimental
 
 - Restore the original Allsky Local Website through authenticated Home Assistant Ingress, including its native configuration editor, latest image, galleries and persistent Website data. Retain the original Remote Website installer and upload scripts.
 - Repair internal links in System Messages, including Startrails Settings and messages saved before this update. Resolve the current Ingress path when rendering; keep true external links unchanged.

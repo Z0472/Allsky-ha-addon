@@ -4,7 +4,7 @@
 
 This is an **unofficial, experimental Home Assistant App (formerly add-on)** that packages the pinned [Allsky project](https://github.com/AllskyTeam/allsky) for ARM64 HAOS. Allsky was created by Thomas Jacquin and is maintained by Allsky Team. The goal is to **preserve the complete upstream Allsky experience wherever it is compatible with a supervised container**, not to reimplement the application.
 
-**Latest published release: 0.0.39** · [Install](#install-or-update) · [Screenshots](#screenshots--physical-haos-lab) · [Full app documentation](allsky_runtime/DOCS.md) · [Original Allsky documentation](https://allskyteam.github.io/allsky/allsky_guide/) · [Report an issue](https://github.com/Z0472/Allsky-ha-addon/issues)
+**Latest published release: 0.0.40** · [Install](#install-or-update) · [Screenshots](#screenshots--physical-haos-lab) · [Full app documentation](allsky_runtime/DOCS.md) · [Original Allsky documentation](https://allskyteam.github.io/allsky/allsky_guide/) · [Report an issue](https://github.com/Z0472/Allsky-ha-addon/issues)
 
 ## What is included — original Allsky functionality
 
@@ -35,26 +35,26 @@ The table describes **what ships and what was exercised in software tests**, not
 - **Some auxiliary actions remain limited:** four Helper Tools generators and standalone host support collection have documented restrictions; the native Remote Website installation requires a one-time shell action. Other upload protocols are included upstream but only FTP was exercised end to end in release CI.
 - **Storage policy remains upstream:** automatic end-of-night archive cleanup and separate Website retention settings remain original Allsky. The app stops capture below its 2 GiB free-space threshold; this is not a storage quota or automatic cleanup/recovery service.
 
-See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [the exact 0.0.39 release evidence](https://github.com/Z0472/ha-allsky/blob/main/docs/RELEASE-0.0.39.md). **This is not an official Allsky Team or Home Assistant release.**
+See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [0.0.40 release source](SOURCE-0.0.40.md). **This is not an official Allsky Team or Home Assistant release.**
 
 ## Complete app source and reuse
 
-**The full Home Assistant adapter source for the published 0.0.39 image is available in this repository**, including the [Dockerfile](allsky_runtime/Dockerfile), startup and provisioning scripts, [upstream compatibility adaptations](allsky_runtime/patch-runtime.py), WebUI/Ingress integration, MQTT and image export, and [automated tests](allsky_runtime/tests/). This is a source release, not just an App Store manifest.
+**The full Home Assistant adapter source for the published 0.0.40 image is available in this repository**, including the [Dockerfile](allsky_runtime/Dockerfile), startup and provisioning scripts, [upstream compatibility adaptations](allsky_runtime/patch-runtime.py), WebUI/Ingress integration, MQTT and image export, and [automated tests](allsky_runtime/tests/). This is a source release, not just an App Store manifest.
 
 - You may **clone or fork** this project, review the implementation and use or modify it under the MIT license while retaining all required copyright and third-party notices.
 - **Upstream Allsky and Allsky Modules are not vendored here.** The Dockerfile fetches the corresponding projects at pinned commit IDs. This project integrates the originals rather than replacing their WebUI and processing modules.
 - **Public repo is a distribution/source snapshot.** Maintainer-controlled releases are the only releases of this app; third-party forks and their own version numbers cannot overwrite our published GHCR image or alter an installed app.
-- Source code is taken from the tested 0.0.39 release commit; one test fixture IP address was anonymized. Private lab notes, internal infrastructure, historical prototypes and private release workflows are intentionally excluded.
+- Source code is taken from the tested 0.0.40 release commit; one test fixture IP address was anonymized. Private lab notes, internal infrastructure, historical prototypes and private release workflows are intentionally excluded.
 - This is **unofficial** and remains experimental. External contributions and independent follow-on development are welcome, but there is no promise of automatic merging, ongoing maintenance or transfer of release credentials.
 
-See [source release and build notes](SOURCE-0.0.39.md) for precise provenance, dependencies and independent-build instructions.
+See [source release and build notes](SOURCE-0.0.40.md) for precise provenance, dependencies and independent-build instructions.
 
 ## Install or update
 
-Version **0.0.39** is an experimental prebuilt ARM64 release. It restores the original Allsky Local/Remote Website configuration and publication paths, fixes System Messages links behind Home Assistant Ingress and makes standalone Logout inactive under HA. Software acceptance covers the original Website/FTP flow, native camera setup with synthetic input, WebUI, MQTT and migration/rollback from the exact 0.0.38 image. Hardware acceptance remains separate. Stop the app and create a backup before updating.
+Version **0.0.40** is an experimental ARM64 release that clarifies upstream updates directly in the original Allsky WebUI: **Updates via HA Apps only**. Allsky and Modules retain the exact upstream commits shipped in 0.0.39; camera capture and persistent storage behavior are unchanged. A new Allsky upstream notification is informational, not an in-place installer. Stop the app and create a backup before updating.
 
 1. In Home Assistant open the app/add-on store and add this repository: `https://github.com/Z0472/Allsky-ha-addon`.
-2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.39**.
+2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.40**.
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native configuration.
 
@@ -75,6 +75,8 @@ Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposu
 [Example card YAML, refresh timing and troubleshooting](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
 
 ## Release notes
+
+Version **0.0.40** adds a brief update-route notice next to the original Allsky version number inside authenticated HA WebUI. It does not update the pinned upstream, modify capture, or enable in-place upgrades; use the Home Assistant Apps store to update the packaged app.
 
 Version **0.0.39** uses the original Allsky Website, galleries, settings editor, Remote Website installer and upload scripts, with Home Assistant paths and authentication. Existing Website settings, completed products and the latest local frame persist across app restart. Internal System Messages links also work for already-saved warnings; Logout is inactive because Home Assistant owns the session. Capture and Website retention continue to use the original Allsky policies. [Enable the original Website](allsky_runtime/DOCS.md#original-allsky-website) · [Storage and retention](allsky_runtime/DOCS.md#storage-and-retention).
 
