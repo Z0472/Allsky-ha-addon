@@ -122,6 +122,8 @@ class CameraChangeTests(unittest.TestCase):
             self.assertIn("makeChanges.sh", str(args[1]))
             self.assertIn("--cameraTypeOnly", args)
             self.assertIn("cameratype", args)
+            self.assertEqual(args[args.index("--from") + 1], "install")
+            self.assertEqual(args[args.index("cameramodel") + 3], "HQ")
             self.assertEqual(args[-2:], ["ZWO", "RPi"])
             # Simulate the original Allsky generator's model-specific hardlinks.
             new_settings = dict(self.old, cameratype="RPi", cameramodel="HQ",

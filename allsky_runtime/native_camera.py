@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -292,11 +293,37 @@ def switch_backend(data, state, home, run, running, stop, start, update_variable
             stop()
             stopped = True
             atomic(config / "connected_cameras.txt", inventory.encode())
-            run(["bash", str(home / "scripts/makeChanges.sh"),
-                 "--cameraTypeOnly", "--from", "WebUI",
-                 "cameranumber", "Camera Number",
-                 str(previous["cameranumber"]), str(target["number"]),
-                 "cameratype", "Camera Type", old_backend, target_backend], 150)
+            # The pinned native WebUI path rescans CSI inside makeChanges.sh.
+            # On real HAOS this native helper produces eight empty camera slots
+            # after the valid IMX477; capture_RPi can then segfault on the
+            # malformed inventory. Use the upstream installer mode only for the
+            # RPi transition: it consumes our independently validated inventory
+            # without a second rescan, and still builds the original native
+            # capabilities and camera-specific settings/profile hardlinks.
+            # The camera worker already stopped capture before this point.
+            native_args = ["bash", str(home / "scripts/makeChanges.sh"),
+                           "--cameraTypeOnly", "--from",
+                           "install" if target_backend == "RPi" else "WebUI",
+                           "cameranumber", "Camera Number",
+                           str(previous["cameranumber"]), str(target["number"])]
+            if target_backend == "RPi":
+                native_args.extend(["cameramodel", "Camera Model",
+                                    old_model, target["model"]])
+            native_args.extend(["cameratype", "Camera Type",
+                                old_backend, target_backend])
+            try:
+                run(native_args, 150)
+            except subprocess.CalledProcessError as exc:
+                # The worker's subprocess wrapper keeps stdout/stderr, but
+                # Python's generic CalledProcessError hides both from WebUI.
+                # Preserve a bounded, actionable diagnostic in app logs.
+                diagnostic = str(exc.stderr or exc.stdout or "")[-2000:]
+                print("Native camera setup failed: backend=" + target_backend
+                      + " exit=" + str(exc.returncode) + "\n" + diagnostic,
+                      file=sys.stderr, flush=True)
+                raise RuntimeError("Native " + target_backend +
+                                   " camera provisioning failed (exit " +
+                                   str(exc.returncode) + "); check app logs") from exc
             if target_backend == "RPi":
                 # Original native generator may rescan and reintroduce blank
                 # metadata slots. Clean only proven-empty records in persistent

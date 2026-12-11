@@ -1,8 +1,8 @@
 name: Allsky runtime preview
-version: "0.0.42"
+version: "0.0.43"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental native ZWO and HQ camera candidate; scoped CSI DMA access for physical HAOS testing
+description: Experimental ZWO and HQ/IMX477 candidate; native CSI profile switching without unsafe rescans
 stage: experimental
 arch:
   - aarch64
