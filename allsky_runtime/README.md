@@ -1,5 +1,9 @@
 # Allsky runtime preview
 
+Version **0.0.41** adds scoped HAOS video and DMA device access for experimental Raspberry Pi HQ / IMX477 capture and a reversible HA-only camera setup route to switch an existing ZWO profile to HQ or back. The pinned upstream Allsky and modules are unchanged. Physical HQ capture remains unverified. Keep Protection Mode enabled. [Camera support](DOCS.md#camera-support).
+
+Version **0.0.40** labels upstream Allsky version notifications in the native WebUI as informational and directs app updates through Home Assistant. The original Allsky and modules remain pinned to their 0.0.39 commits; no camera changes. [Updates](DOCS.md#updates).
+
 Version **0.0.39** restores the original **Allsky Website**, its native configuration editor and persistent local galleries. It also repairs old System Messages links, disables the standalone Logout action under Home Assistant, and documents the original archive retention and existing disk-space guard. [Website setup](DOCS.md#original-allsky-website) · [Storage and retention](DOCS.md#storage-and-retention).
 
 Version **0.0.38** adds the experimental original Allsky RPi backend alongside USB ZWO. The initial CSI scope is **one official Raspberry Pi HQ / IMX477 at index 0**. Native setup, capture and processing passed software tests with synthetic camera input; **physical CSI access and genuine acquisition on HAOS remain unverified**. Other CSI sensors, multiple CSI cameras, CSI Refresh and switching an existing profile between backends are outside the accepted scope. [Camera support and limits](DOCS.md#camera-support).

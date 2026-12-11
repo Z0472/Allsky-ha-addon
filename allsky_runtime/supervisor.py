@@ -14,7 +14,7 @@ from activation import activate, coordinates, native_coordinates, single_camera_
 from resource_guard import disk_ok, rotate_log
 from mqtt_config import configure as configure_mqtt
 from native_service import service_tick
-from native_camera import change_camera
+from native_camera import change_camera, switch_backend
 from first_start import GuidedSetup
 from camera_inventory import selected_inventory
 import first_camera_transaction
@@ -324,7 +324,8 @@ def web_camera_change(data, opts, authorized):
             if not state.get("capture"):
                 raise RuntimeError("Capture could not start; check the camera and app log")
 
-    return change_camera(data, STATE, HOME, run, running, pause, resume, refresh_variables)
+    change = switch_backend if isinstance(data, dict) and "backend" in data else change_camera
+    return change(data, STATE, HOME, run, running, pause, resume, refresh_variables)
 
 
 def camera_main():

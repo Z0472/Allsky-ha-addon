@@ -1,6 +1,13 @@
-# Allsky for Home Assistant — 0.0.40
+# Allsky for Home Assistant — 0.0.41
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.41
+
+- Fix a confirmed Home Assistant OS CSI device-access problem: permit Supervisor video devices and selected `/dev/dma_heap` allocators, add the host CSI group to the non-root camera process only, and allow the external `rpicam-still` CLI to access root-owned DMA heaps without granting root to the native Allsky capture worker or WebUI.
+- On a configured ZWO system, **Camera setup** now opens an HA-only explicit backend switch. The target camera must be detected: exactly one HQ/IMX477 at index 0 or exactly one USB ZWO when switching back. Native Allsky `makeChanges.sh` creates the new profile. A durable transaction preserves the previous profile and restores it after a failed switch or interrupted operation.
+- Keep the original Allsky sources pinned, its native WebUI unchanged, and Protection Mode enabled. Real HQ capture and physical switching on HAOS are still unverified until tested on actual hardware.
+- Existing native `Camera Type → Refresh` continues to work for ZWO models only. Do not select Refresh to switch backend; use the HA **Camera setup** link.
 
 ## Changes in 0.0.40
 
@@ -112,7 +119,7 @@ The ARM64 app retains USB ZWO ASI capture through its bundled SDK. Version 0.0.3
 
 HQ software acceptance uses the real native program with explicitly synthetic camera metadata and image pixels. It does not verify HAOS device visibility, physical camera access or genuine sensor exposures. If the HQ is not listed or capture cannot start, inspect the app log; do not treat the presence of the RPi software as proof of hardware compatibility.
 
-Normal settings for an existing HQ profile can be saved through the original WebUI. **CSI Refresh and replacement of an existing profile between USB ZWO and RPi are not available.** Other Raspberry Pi or Arducam modules and multiple CSI cameras are outside this release's accepted scope, even when listed in the broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements).
+Normal settings for an existing HQ profile can be saved through the original WebUI. **CSI Refresh in the original Allsky WebUI remains unavailable.** Version 0.0.41 provides a separate HA adapter Camera setup backend switch for one supported HQ or a single ZWO; this still requires physical acceptance. Other Raspberry Pi or Arducam modules and multiple CSI cameras are outside this release's accepted scope, even when listed in the broader [upstream camera requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements).
 
 ## Settings editor, system and network
 

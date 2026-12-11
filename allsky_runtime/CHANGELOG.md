@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.41 — experimental
+
+- HAOS CSI diagnostics: RPi HQ / IMX477 was detected by host Unicam, but the existing app failed with `Could not open any dmaHeap device`. The app requests Supervisor VIDEO rules and explicit DMA heap device rules; the camera worker receives the host CSI group, and only the external `rpicam-still` executable receives narrowly scoped DAC override for HAOS root-owned DMA heaps.
+- Add an explicit HA-only camera-setup path to switch an existing ZWO profile to a single detected HQ camera, or back to one USB ZWO, using the original pinned Allsky native profile generator and a crash-recoverable rollback journal. The native Allsky WebUI and upstream sources remain pinned and untouched by this release.
+- Keep capture, media, MQTT, installation identity, and WebUI configuration persistent. Existing ZWO refresh/model selection remains available. Keep Protection Mode enabled.
+- Physical HQ image capture and cross-backend switching require verification on real HAOS hardware; CI tests use simulated cameras.
+
 ## 0.0.40 — experimental
 
 - Keep the original Allsky source and modules pinned to the same commits as 0.0.39; no camera/CSI or capture change.

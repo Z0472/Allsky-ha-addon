@@ -1,6 +1,7 @@
 """Start fixed service roles with separate group credentials, then drop root."""
 import os
 import pwd
+import stat
 import signal
 import subprocess
 import sys
@@ -12,7 +13,19 @@ def main():
     uid, gid = (lambda u: (u.pw_uid, u.pw_gid))(pwd.getpwnam("allsky"))
     if uid == 0 or gid == 0:
         raise RuntimeError("Invalid allsky identity")
-    camera_groups = [0] if sys.argv[1] == "enabled" else []
+    camera_groups = []
+    if sys.argv[1] == "enabled":
+        # Keep USB access and add only the host's actual CSI-video group.
+        # Neither the launcher after drop nor the WebUI retain device groups.
+        camera_groups.append(0)
+        try:
+            video = os.stat("/dev/video0")
+            if stat.S_ISCHR(video.st_mode) and os.major(video.st_rdev) == 81:
+                if video.st_gid not in (0, gid):
+                    camera_groups.append(video.st_gid)
+        except FileNotFoundError:
+            pass
+    camera_groups = sorted(set(camera_groups))
     children = []
     stopping = False
     def request_stop(*_):

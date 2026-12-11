@@ -22,7 +22,7 @@ RUN ALLSKY_UPSTREAM=/opt/upstream php /tmp/editor-build/render_original.php > /t
 # Retain original Highcharts assets for the native Chart Manager.
 RUN test -f /opt/upstream/html/js/highcharts/code/highcharts.js
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates tzdata jq python3 python3-venv python3-dev build-essential swig libgfortran5 libopenblas0-pthread libgpiod2 ffmpeg imagemagick sqlite3 bc lftp gawk procps usbutils curl wget dialog ncurses-bin rsync openssh-client zip unzip util-linux lighttpd php8.2-fpm php8.2-cli php8.2-gd php8.2-sqlite3 php8.2-curl php8.2-zip tini gosu libopencv-dev libusb-1.0-0 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates tzdata jq python3 python3-venv python3-dev build-essential swig libgfortran5 libopenblas0-pthread libgpiod2 ffmpeg imagemagick sqlite3 bc lftp gawk procps usbutils curl wget dialog ncurses-bin rsync openssh-client zip unzip util-linux lighttpd php8.2-fpm php8.2-cli php8.2-gd php8.2-sqlite3 php8.2-curl php8.2-zip tini gosu libopencv-dev libusb-1.0-0 libcap2-bin && rm -rf /var/lib/apt/lists/*
 # This is the official key update referenced by raspberrypi/rpi-image-gen#171.
 # Pin both its source commit and the exact Git blob. Never disable apt signature checks.
 ARG RPI_KEY_REF=1f5851b24a6ac25b91edfaed5f2b59e770d0ac9e
@@ -47,6 +47,11 @@ RUN apt-get update -o APT::Update::Error-Mode=any && \
     install -d /opt/csi-evidence && \
     dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /opt/csi-evidence/packages.tsv && \
     rm -rf /var/lib/apt/lists/*
+# HAOS DMA heaps are root:root 0600. Grant DAC_OVERRIDE to the external
+# rpicam executable only. Native Allsky capture, worker and WebUI stay nonroot.
+RUN test -x /usr/bin/rpicam-still && \
+    setcap cap_dac_override=ep "$(readlink -f /usr/bin/rpicam-still)" && \
+    getcap -n "$(readlink -f /usr/bin/rpicam-still)" | grep -q cap_dac_override
 COPY --from=build /out/bin /opt/upstream/bin
 COPY --from=build /tmp/zwo-inventory /opt/upstream/bin/zwo-inventory
 COPY --from=build /opt/upstream/variables.sh /opt/upstream/version /opt/upstream/LICENSE /opt/upstream/
@@ -67,7 +72,7 @@ COPY native-sunwait /opt/ha-web/native-bin/sunwait
 RUN groupadd --system allsky && useradd --system --gid allsky --create-home allsky && mkdir -p /opt/runtime/allsky /opt/ha-web /run/ha-allsky /var/log && touch /var/log/allsky.log /var/log/allskyperiodic.log && chown allsky:allsky /var/log/allsky.log /var/log/allskyperiodic.log && chown allsky:allsky /opt/runtime/allsky /run/ha-allsky && ldd /opt/upstream/bin/* > /tmp/linked-libraries && ! grep -q 'not found' /tmp/linked-libraries
 COPY bootstrap.sh start.sh NativeOverlaySelectionStage.php NativeOverlayReader.php NativeOverlayDrafts.php editor_drafts.php /opt/ha-web/
 COPY lighttpd.conf php-fpm.conf native-prepend.php /opt/ha-web/
-COPY setup.php setup_api.php setup.js health.php index.php live.php native_settings.php dashboard.php telemetry.php dashboard.js dashboard.css settings_api.php settings_editor.js sky.php archive.php archive_media.php archive_catalog.php modules.php modules_api.php modules_editor.js overlay_selection_api.php overlay_selection.html overlay_selection.js overlay_read_api.php /opt/ha-web/public/
+COPY setup.php setup_api.php setup.js camera_switch.php health.php index.php live.php native_settings.php dashboard.php telemetry.php dashboard.js dashboard.css settings_api.php settings_editor.js sky.php archive.php archive_media.php archive_catalog.php modules.php modules_api.php modules_editor.js overlay_selection_api.php overlay_selection.html overlay_selection.js overlay_read_api.php /opt/ha-web/public/
 RUN mkdir -p /opt/ha-web/public/js/jquery/dist /opt/ha-web/public/css && cp /opt/upstream/html/js/jquery/dist/jquery.min.js /opt/ha-web/public/js/jquery/dist/ && cp /opt/upstream/html/css/allsky.css /opt/ha-web/public/css/ && cp /opt/upstream/html/js/bootstrap/dist/css/bootstrap.min.css /opt/ha-web/public/css/bootstrap.min.css
 COPY --from=build /out/editor/ /opt/ha-web/public/
 COPY --from=build /out/editor-index.json /opt/ha-web/editor-index.json
