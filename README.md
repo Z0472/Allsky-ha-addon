@@ -153,12 +153,12 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.42`
+`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.43`
 
-Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:61d492c42b16a1ff47b9f9b3bc46ff9b8d64316b1eef80793ec0bdd97f103528`.
+Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:caad54a6d161409aecb93fbaf03adeb0b869efb2e95c9bedb1fe8aaef89b7177`.
 
-Reviewed source commit: `2c2c934b30dafd897cc37e2fc6624aacc2d1ba42`.
-[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48850086442).
+Reviewed source commit: `732d13a076b0b88b6233f8c53c4e6e4b2b578bb5`.
+[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48873139922).
 The [public verification workflow](.github/workflows/verify-image.yaml) checks anonymous pull, exact digest, ARM64 architecture, HAOS camera switching and the `rpicam-still` DMA capability. Physical IMX477 capture remains to be verified.
 
 The integration's code is MIT licensed; upstream and third-party notices apply. See [third-party information](THIRD-PARTY-NOTICES.md).
