@@ -12,8 +12,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04-arm
     env:
-      RELEASE_VERSION: "0.0.40"
-      EXPECTED_DIGEST: sha256:cff8190d71c379ab2e828579aa7d2ee3b7c2999834f49cea8dc953d705024e48
+      RELEASE_VERSION: "0.0.41"
+      EXPECTED_DIGEST: sha256:e53110b737009af2ee87a73340689182fa99dbb68904df4761d77908674b93cb
     steps:
       - name: Pull public image without credentials
         shell: bash
