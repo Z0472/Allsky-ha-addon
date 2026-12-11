@@ -1,5 +1,7 @@
 # Allsky runtime preview
 
+Version **0.0.43** fixes a real HQ/IMX477 backend change that returned 139 after native camera metadata was re-enumerated. Only the HA adapter changes the orchestration: it provides one validated CSI inventory to the original native install-mode settings generator. No new upstream changes. Physical HQ capture acceptance remains pending. [Camera support](DOCS.md#camera-support).
+
 Version **0.0.42** fixes HAOS HQ/IMX477 detection when the original metadata helper emits empty phantom camera slots. The Home Assistant adapter filters only proven-empty entries and preserves strict single-camera checks, ZWO rollback, the original Allsky WebUI and upstream pins. Real HQ capture still requires physical confirmation. [Camera support](DOCS.md#camera-support).
 
 Version **0.0.41** adds scoped HAOS video and DMA device access for experimental Raspberry Pi HQ / IMX477 capture and a reversible HA-only camera setup route to switch an existing ZWO profile to HQ or back. The pinned upstream Allsky and modules are unchanged. Physical HQ capture remains unverified. Keep Protection Mode enabled. [Camera support](DOCS.md#camera-support).

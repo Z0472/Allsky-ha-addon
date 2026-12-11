@@ -1,6 +1,13 @@
-# Allsky for Home Assistant — 0.0.42
+# Allsky for Home Assistant — 0.0.43
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.43
+
+- On a physical HAOS Raspberry Pi 4, changing from ZWO to HQ stopped with `makeChanges.sh` exit 139. The native WebUI-mode backend change re-runs the original CSI helper, which can reintroduce eight empty metadata rows. The HA adapter now uses the upstream install-mode profile generator with a previously validated and sanitized single-HQ inventory. This avoids the second CSI rescan and leaves upstream code unchanged.
+- The previous ZWO profile, hardlinks, native Allsky WebUI, MQTT and image archive are retained. The capture worker resumes the selected backend only after successful native configuration.
+- Native setup failures are reported with exit codes and additional diagnostics in HA app logs. CI now runs the original `capture_RPi` capability generator with synthetic CSI metadata, in addition to Python unit tests.
+- A successfully configured real HQ profile and first genuine HQ image are still pending physical verification. Do not retry repeatedly on 0.0.42 after a 139 failure.
 
 ## Changes in 0.0.42
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.43 — experimental
+
+- Fix real HAOS Raspberry Pi HQ / IMX477 backend switching after native `makeChanges.sh` returned exit 139. The adapter now passes a validated single-camera inventory through the original Allsky install-mode camera profile generator instead of invoking a second unsanitized CSI rescan from the native WebUI mode.
+- Preserve original Allsky and Modules pins, upstream source, native capture binaries, native WebUI, USB ZWO setup and camera rollback. Existing setup still uses the original Allsky scripts and native model-specific profile files.
+- Capture the bounded native script stderr/stdout in the HA app log when provisioning fails, instead of exposing only an opaque process return code.
+- Add native ARM64 integration coverage for switching an existing synthetic ZWO profile to original HQ capabilities using the real `capture_RPi`, with synthetic physical-camera enumeration that intentionally produces eight phantom entries before adapter filtering.
+- Physical HQ image acquisition remains unverified on HAOS; the real-world status of other Raspberry Pi models must be validated separately.
+
 ## 0.0.42 — experimental
 
 - Fix real Raspberry Pi HQ / IMX477 camera switching after HAOS hardware discovery passed: the pinned original metadata helper can emit eight empty `camera RPi` records after the one valid sensor. Ignore only validated empty slots in the HA adapter while rejecting duplicate, malformed and genuinely multiple cameras.
