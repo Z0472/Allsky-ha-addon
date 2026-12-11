@@ -2,9 +2,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from native_camera import JOURNAL, change_camera, choose_camera, recover, snapshot
+from native_camera import JOURNAL, change_camera, choose_camera, recover, snapshot, profile_files, journal_profiles
 from activation import camera_choices
 
 
@@ -107,6 +107,87 @@ class CameraChangeTests(unittest.TestCase):
             self.assertTrue((self.config / (stem+".json")).samefile(self.config / (stem+"_ZWO_A.json")))
             self.assertFalse((self.config / (stem+"_ZWO_B.json")).exists())
         self.start.assert_called_once()
+        self.assertFalse((self.state / JOURNAL).exists())
+
+    def test_switch_existing_zwo_to_hq_using_native_profile_generator(self):
+        from native_camera import switch_backend
+        target = {"number": 0, "type": "RPi", "model": "HQ"}
+        inventory = "camera\tRPi\t0\timx477\t...\tHQ\t3040\t4056\t...\n"
+        native_calls = []
+
+        def native(args, timeout):
+            native_calls.append((args, timeout))
+            self.assertIn("makeChanges.sh", str(args[1]))
+            self.assertIn("--cameraTypeOnly", args)
+            self.assertIn("cameratype", args)
+            self.assertEqual(args[-2:], ["ZWO", "RPi"])
+            # Simulate the original Allsky generator's model-specific hardlinks.
+            new_settings = dict(self.old, cameratype="RPi", cameramodel="HQ",
+                                cameranumber=0, dayexposure=1)
+            new_caps = {"cameraType": "RPi", "cameraModel": "HQ", "cameraNumber": 0}
+            for name, value in (("settings", new_settings), ("cc", new_caps)):
+                generic = self.config / (name + ".json")
+                generic.unlink()
+                specific = self.config / (name + "_RPi_HQ.json")
+                specific.write_text(json.dumps(value))
+                generic.hardlink_to(specific)
+            (self.config / "options.json").write_text(json.dumps(
+                [{"name": "dayexposure", "usage": "capture"}]))
+            return ""
+
+        with (patch("camera_inventory.selected_inventory", return_value=(inventory, [target])),
+              patch("camera_inventory.rpi_discover", return_value=[target])):
+            result = switch_backend({"backend": "RPi", "restart": True},
+                                    self.state, Path("/native"), native, True,
+                                    self.stop, self.start, self.variables)
+        self.assertIn("RPi HQ", result)
+        self.assertEqual(len(native_calls), 1)
+        self.stop.assert_called_once()
+        self.start.assert_called_once()
+        self.variables.assert_called_once()
+        self.assertTrue((self.config / "settings.json").samefile(
+            self.config / "settings_RPi_HQ.json"))
+        self.assertEqual(json.loads((self.config / "settings_ZWO_A.json").read_text()), self.old)
+        self.assertFalse((self.state / JOURNAL).exists())
+
+    def test_failed_backend_switch_preserves_original_zwo_and_resumes(self):
+        from native_camera import switch_backend
+        target = {"number": 0, "type": "RPi", "model": "HQ"}
+        inventory = "camera\tRPi\t0\timx477\t...\tHQ\t3040\t4056\t...\n"
+        def failing(args, timeout):
+            (self.config / "settings.json").unlink()
+            (self.config / "settings_RPi_HQ.json").write_text("partial")
+            (self.config / "options.json").write_text("corrupt")
+            raise RuntimeError("native RPi provisioning failed")
+
+        with (patch("camera_inventory.selected_inventory", return_value=(inventory, [target])),
+              patch("camera_inventory.rpi_discover", return_value=[target])):
+            with self.assertRaisesRegex(RuntimeError, "native RPi provisioning failed"):
+                switch_backend({"backend": "RPi", "restart": True},
+                               self.state, Path("/native"), failing, True,
+                               self.stop, self.start, self.variables)
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        self.assertEqual((self.config / "options.json").read_text(), self.old_options)
+        self.assertTrue((self.config / "settings.json").samefile(
+            self.config / "settings_ZWO_A.json"))
+        self.assertFalse((self.config / "settings_RPi_HQ.json").exists())
+        self.start.assert_called_once()
+        self.assertFalse((self.state / JOURNAL).exists())
+
+    def test_cross_backend_rollback_keeps_original_native_profile(self):
+        self.assertEqual(profile_files("HQ", "RPi"),
+                         {"settings_RPi_HQ.json", "cc_RPi_HQ.json"})
+        snapshot(self.state, "A", "HQ", "ZWO", "RPi")
+        self.assertEqual(journal_profiles(self.state / JOURNAL),
+                         ("A", "HQ", "ZWO", "RPi"))
+        (self.config / "settings.json").unlink()
+        (self.config / "settings_RPi_HQ.json").write_text('{"cameratype":"RPi"}')
+        (self.config / "cc_RPi_HQ.json").write_text('{"cameraType":"RPi"}')
+        recover(self.state)
+        self.assertEqual(json.loads((self.config / "settings.json").read_text()), self.old)
+        self.assertTrue((self.config / "settings.json").samefile(
+            self.config / "settings_ZWO_A.json"))
+        self.assertFalse((self.config / "settings_RPi_HQ.json").exists())
         self.assertFalse((self.state / JOURNAL).exists())
 
     def test_recover_interrupted_rebuild(self):

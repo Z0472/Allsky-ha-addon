@@ -1,8 +1,8 @@
 name: Allsky runtime preview
-version: "0.0.40"
+version: "0.0.41"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental Allsky for ZWO USB and HQ/IMX477; physical CSI access on HAOS remains unverified
+description: Experimental native ZWO and HQ camera candidate; scoped CSI DMA access for physical HAOS testing
 stage: experimental
 arch:
   - aarch64
@@ -20,6 +20,13 @@ panel_admin: true
 panel_icon: mdi:weather-night
 usb: true
 udev: true
+# Supervisor VIDEO policy covers /dev/video* and /dev/media*.
+video: true
+# DMA heaps have a distinct dynamic device major; grant only camera allocators.
+devices:
+  - /dev/dma_heap/linux,cma
+  - /dev/dma_heap/default_cma_region
+  - /dev/dma_heap/system
 backup: cold
 map:
   - type: media

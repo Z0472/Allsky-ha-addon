@@ -20,17 +20,29 @@ JOURNAL = "native-camera-rollback"
 GENERIC = {"settings.json", "cc.json", "cc.json-OLD", "options.json", "connected_cameras.txt"}
 
 
-def profile_files(model):
-    if not isinstance(model, str) or not MODEL.fullmatch(model):
-        raise ValueError("Invalid ZWO camera model")
-    suffix = "ZWO_" + model.replace(" ", "_") + ".json"
+def profile_files(model, backend="ZWO"):
+    if (not isinstance(model, str) or not MODEL.fullmatch(model)
+            or backend not in ("ZWO", "RPi")
+            or (backend == "RPi" and model != "HQ")):
+        raise ValueError("Invalid camera profile")
+    suffix = backend + "_" + model.replace(" ", "_") + ".json"
     return {"settings_" + suffix, "cc_" + suffix}
 
 
-def snapshot(state, old_model, new_model):
-    """Copy the native files makeChanges may replace. Preserve their hardlink groups."""
+def journal_profiles(saved):
+    record = json.loads((saved / "profiles.json").read_text())
+    if not isinstance(record, list) or len(record) not in (2, 4):
+        raise ValueError("Invalid camera rollback journal")
+    old, new = record[:2]
+    old_backend, new_backend = record[2:] if len(record) == 4 else ("ZWO", "ZWO")
+    return old, new, old_backend, new_backend
+
+
+def snapshot(state, old_model, new_model, old_backend="ZWO", new_backend="ZWO"):
+    """Copy the native files makeChanges may replace. Preserve hardlink groups."""
     config = state / "config"
-    names = GENERIC | profile_files(old_model) | profile_files(new_model)
+    names = (GENERIC | profile_files(old_model, old_backend)
+             | profile_files(new_model, new_backend))
     journal = state / JOURNAL
     if journal.exists():
         raise RuntimeError("An earlier camera change needs recovery")
@@ -53,7 +65,7 @@ def snapshot(state, old_model, new_model):
                 with (saved / name).open("rb") as stream:
                     os.fsync(stream.fileno())
                 links[inode] = saved / name
-        atomic(saved / "profiles.json", json.dumps([old_model, new_model]).encode())
+        atomic(saved / "profiles.json", json.dumps([old_model, new_model, old_backend, new_backend]).encode())
         saved.rename(journal)
         syncdir(state)
 
@@ -61,9 +73,10 @@ def snapshot(state, old_model, new_model):
 def finish_snapshot(state):
     # Flush the active profile before dropping the rollback journal.
     saved = state / JOURNAL
-    old, new = json.loads((saved / "profiles.json").read_text())
+    old, new, old_backend, new_backend = journal_profiles(saved)
     config = state / "config"
-    for name in GENERIC | profile_files(old) | profile_files(new):
+    for name in (GENERIC | profile_files(old, old_backend)
+                 | profile_files(new, new_backend)):
         file = config / name
         if file.is_file():
             with file.open("rb") as stream:
@@ -84,9 +97,10 @@ def recover(state):
     saved = state / JOURNAL
     if not saved.exists():
         return
-    old_model, new_model = json.loads((saved / "profiles.json").read_text())
+    old_model, new_model, old_backend, new_backend = journal_profiles(saved)
     config = state / "config"
-    names = GENERIC | profile_files(old_model) | profile_files(new_model)
+    names = (GENERIC | profile_files(old_model, old_backend)
+             | profile_files(new_model, new_backend))
     # Replacing from fresh copies keeps the backup intact until every link is restored.
     with tempfile.TemporaryDirectory(prefix=".camera-restore-", dir=config) as tmp:
         links = {}
@@ -239,6 +253,93 @@ def change_camera(data, state, home, run, running, stop, start, update_variables
                 if target is None else "Camera profile ready: " + target["model"])
 
 
+
+def switch_backend(data, state, home, run, running, stop, start, update_variables):
+    """Switch native backend with rollback, never altering upstream scripts."""
+    if (set(data) != {"backend", "restart"} or
+            data["backend"] not in ("ZWO", "RPi") or
+            type(data["restart"]) is not bool):
+        raise ValueError("Invalid backend request")
+    from camera_inventory import selected_inventory, rpi_discover
+    target_backend = data["backend"]
+    config = state / "config"
+    with (state / "provision.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        previous = json.loads((config / "settings.json").read_text())
+        old_backend = previous.get("cameratype")
+        if old_backend not in ("ZWO", "RPi") or old_backend == target_backend:
+            raise ValueError("Select a different supported camera backend")
+        old_model = previous.get("cameramodel")
+        profile_files(old_model, old_backend)
+        inventory, choices = selected_inventory(run, home, state, target_backend)
+        if target_backend == "RPi":
+            target = {"number": 0, "type": "RPi", "model": "HQ"}
+            if choices != [target]:
+                raise ValueError("A single Raspberry Pi HQ / IMX477 was not detected")
+        else:
+            if len(choices) != 1 or choices[0]["type"] != "ZWO":
+                raise ValueError("Connect exactly one ZWO camera before switching back")
+            target = choices[0]
+        if not isinstance(previous.get("cameranumber"), int):
+            raise ValueError("Invalid current camera number")
+        # A completed native profile for either backend is preserved, including
+        # settings.json/cc.json hardlinks. A crash replays this journal at boot.
+        snapshot(state, old_model, target["model"], old_backend, target_backend)
+        stopped = False
+        try:
+            stop()
+            stopped = True
+            atomic(config / "connected_cameras.txt", inventory.encode())
+            run(["bash", str(home / "scripts/makeChanges.sh"),
+                 "--cameraTypeOnly", "--from", "WebUI",
+                 "cameranumber", "Camera Number",
+                 str(previous["cameranumber"]), str(target["number"]),
+                 "cameratype", "Camera Type", old_backend, target_backend], 150)
+            settings_path = config / "settings.json"
+            settings = json.loads(settings_path.read_text())
+            capabilities = json.loads((config / "cc.json").read_text())
+            expected = (target_backend, target["model"], target["number"])
+            if ((settings.get("cameratype"), settings.get("cameramodel"),
+                    int(settings.get("cameranumber", -1))) != expected or
+                    (capabilities.get("cameraType"), capabilities.get("cameraModel"),
+                     int(capabilities.get("cameraNumber", -1))) != expected or
+                    not settings_path.samefile(
+                        config / ("settings_" + target_backend + "_" +
+                                  target["model"].replace(" ", "_") + ".json"))):
+                raise ValueError("Native camera profile did not match selected backend")
+            if (settings.get("latitude") != previous.get("latitude") or
+                    settings.get("longitude") != previous.get("longitude")):
+                raise ValueError("Native camera change unexpectedly modified location")
+            coordinates(settings["latitude"], settings["longitude"])
+            if target_backend == "RPi":
+                from activation import validate_rpi_capture_settings
+                validate_rpi_capture_settings(settings,
+                                              json.loads((config / "options.json").read_text()))
+                if target not in rpi_discover(run, home):
+                    raise ValueError("HQ camera disappeared during switch")
+            else:
+                fresh = camera_choices(run([str(home / "bin/zwo-inventory")], 15))
+                if target not in fresh:
+                    raise ValueError("USB ZWO camera disappeared during switch")
+            update_variables()
+            if data["restart"]:
+                start()
+            finish_snapshot(state)
+        except BaseException:
+            if stopped:
+                stop()
+            recover(state)
+            update_variables()
+            if stopped and running:
+                try:
+                    start()
+                except Exception as resume_error:
+                    print("Previous camera profile restored; resume failed:",
+                          resume_error, file=sys.stderr, flush=True)
+            raise
+        return "Native " + target_backend + " " + target["model"] + " profile ready"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--restart", action="store_true")
@@ -247,10 +348,14 @@ def main():
     select = sub.add_parser("select")
     select.add_argument("model")
     select.add_argument("number", type=int, nargs="?")
+    switch = sub.add_parser("switch")
+    switch.add_argument("backend", choices=("RPi", "ZWO"))
     args = parser.parse_args()
-    print(send_request({"action": "camera", "camera": {
-        "model": getattr(args, "model", None), "number": getattr(args, "number", None),
-        "restart": args.restart}}, timeout=240))
+    camera = ({"backend": args.backend, "restart": args.restart}
+              if args.action == "switch" else
+              {"model": getattr(args, "model", None),
+               "number": getattr(args, "number", None), "restart": args.restart})
+    print(send_request({"action": "camera", "camera": camera}, timeout=240))
 
 
 if __name__ == "__main__":

@@ -1,10 +1,23 @@
 """Check actual kernel identities of service processes, not config declarations."""
 from pathlib import Path
+import os
+import stat
 import pwd
 import sys
 
 uid, gid = (lambda u: (u.pw_uid, u.pw_gid))(pwd.getpwnam("allsky"))
-expected = {b"launcher.py": [], b"web": [], b"camera": [0] if sys.argv[1] == "enabled" else []}
+camera_groups = []
+if sys.argv[1] == "enabled":
+    camera_groups = [0]
+    try:
+        device = os.stat("/dev/video0")
+        if stat.S_ISCHR(device.st_mode) and os.major(device.st_rdev) == 81:
+            if device.st_gid not in (0, gid):
+                camera_groups.append(device.st_gid)
+    except FileNotFoundError:
+        pass
+expected = {b"launcher.py": [], b"web": [],
+            b"camera": sorted(set(camera_groups))}
 found = {}
 for proc in Path("/proc").iterdir():
     if not proc.name.isdecimal():
