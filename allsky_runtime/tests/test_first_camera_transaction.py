@@ -4,7 +4,10 @@ import unittest
 from unittest.mock import Mock, patch
 
 import first_camera_transaction as transaction
-from camera_inventory import discover, rpi_choices, rpi_listing_choices
+from camera_inventory import (
+    discover, rpi_choices, rpi_listing_choices,
+    clean_native_rpi_inventory, rpi_inventory,
+)
 
 HQ = {"type": "RPi", "model": "HQ", "number": 0}
 
@@ -47,6 +50,60 @@ class FreshCameraTransactionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 transaction.recover_on_start(root)
             self.assertEqual(old.read_text(), "unexpected")
+
+    def test_real_haos_imx477_inventory_ignores_only_phantom_slots(self):
+        # Actual HAOS Raspberry Pi 4 / IMX477 upstream metadata output.
+        valid = ("camera\tRPi\t0\timx477\t0\tHQ\t3040\t4056"
+                 "\tASI_TRUE\tBAYER_RG\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END"
+                 "\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n")
+        blank = "\t" + "\t".join(["", "0", "", "0", "0", "", "", "", "", "0.00", "", "0", "", ""]) + "\n"
+        phantoms = "".join("camera\tRPi\t" + str(i) + blank for i in range(1, 9))
+        original = "# native headers\n" + valid + phantoms + "libcamera\tGain\t1\n"
+        self.assertEqual(rpi_choices(original), [HQ])
+        cleaned = clean_native_rpi_inventory(original)
+        self.assertEqual(cleaned, "# native headers\n" + valid + "libcamera\tGain\t1\n")
+        self.assertEqual(rpi_choices(cleaned), [HQ])
+        # Do not silently erase another genuinely identified CSI camera.
+        second = valid.replace("\t0\timx477\t", "\t1\timx219\t").replace("\tHQ\t", "\tV2\t")
+        with self.assertRaisesRegex(ValueError, "Only one CSI camera"):
+            rpi_choices(original + second)
+        self.assertIn(second, clean_native_rpi_inventory(original + second))
+        # A nonempty malformed slot must not be mistaken for an empty one.
+        corrupt = "\t".join(["camera", "RPi", "1", "", "0", "", "0", "0",
+                             "ASI_TRUE", "", "", "", "0.00", "", "0", "", ""]) + "\n"
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            rpi_choices(valid + corrupt)
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            rpi_choices(valid + valid)
+
+    def test_rpi_inventory_cleans_output_outside_pinned_upstream(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            home = root / "home"
+            state = root / "data"
+            home.mkdir()
+            state.mkdir()
+            for item in ("variables.sh", "scripts", "version", "config_repo", "bin"):
+                (home / item).mkdir()
+            (home / "config_repo" / "RPi_camera_info.txt.repo").write_text(
+                "imx477\t0\tHQ\t1.55\t0\tASI_FALSE\n")
+            real = ("camera\tRPi\t0\timx477\t0\tHQ\t3040\t4056"
+                    "\tASI_TRUE\tBAYER_RG\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END"
+                    "\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n")
+            phantom = "\t".join(["camera", "RPi", "1", "", "0", "", "0", "0", "", "", "", "", "0.00", "", "0", "", ""]) + "\n"
+            native = real + phantom
+
+            def generated(args, timeout):
+                isolated = Path(next(a.split("=", 1)[1] for a in args
+                                     if a.startswith("ALLSKY_HOME=")))
+                (isolated / "config" / "connected_cameras.txt").write_text(native)
+                return native
+
+            with (patch("camera_inventory.rpi_discover", return_value=[HQ]),
+                  patch("camera_inventory.shutil.which", return_value="/usr/bin/rpicam-still")):
+                output = rpi_inventory(generated, home, state)
+            self.assertEqual(output, real)
+            self.assertEqual(list(state.iterdir()), [])
 
     def test_hq_native_inventory_and_malformed_rows(self):
         inventory = "camera\tRPi\t0\timx477\t2\tHQ\t3040\t4056\tASI_TRUE\tBAYER_RG\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n"

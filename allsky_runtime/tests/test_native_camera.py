@@ -112,7 +112,9 @@ class CameraChangeTests(unittest.TestCase):
     def test_switch_existing_zwo_to_hq_using_native_profile_generator(self):
         from native_camera import switch_backend
         target = {"number": 0, "type": "RPi", "model": "HQ"}
-        inventory = "camera\tRPi\t0\timx477\t...\tHQ\t3040\t4056\t...\n"
+        inventory = ("camera\tRPi\t0\timx477\t0\tHQ\t3040\t4056"
+                     "\tASI_TRUE\tBAYER_RG\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END"
+                     "\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n")
         native_calls = []
 
         def native(args, timeout):
@@ -133,6 +135,9 @@ class CameraChangeTests(unittest.TestCase):
                 generic.hardlink_to(specific)
             (self.config / "options.json").write_text(json.dumps(
                 [{"name": "dayexposure", "usage": "capture"}]))
+            # Original Allsky helper can regenerate empty 1..8 slots.
+            phantom = "\t".join(["camera", "RPi", "1", "", "0", "", "0", "0", "", "", "", "", "0.00", "", "0", "", ""]) + "\n"
+            (self.config / "connected_cameras.txt").write_text(inventory + phantom)
             return ""
 
         with (patch("camera_inventory.selected_inventory", return_value=(inventory, [target])),
@@ -149,11 +154,14 @@ class CameraChangeTests(unittest.TestCase):
             self.config / "settings_RPi_HQ.json"))
         self.assertEqual(json.loads((self.config / "settings_ZWO_A.json").read_text()), self.old)
         self.assertFalse((self.state / JOURNAL).exists())
+        self.assertEqual((self.config / "connected_cameras.txt").read_text(), inventory)
 
     def test_failed_backend_switch_preserves_original_zwo_and_resumes(self):
         from native_camera import switch_backend
         target = {"number": 0, "type": "RPi", "model": "HQ"}
-        inventory = "camera\tRPi\t0\timx477\t...\tHQ\t3040\t4056\t...\n"
+        inventory = ("camera\tRPi\t0\timx477\t0\tHQ\t3040\t4056"
+                     "\tASI_TRUE\tBAYER_RG\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END"
+                     "\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n")
         def failing(args, timeout):
             (self.config / "settings.json").unlink()
             (self.config / "settings_RPi_HQ.json").write_text("partial")
