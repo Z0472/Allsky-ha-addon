@@ -4,7 +4,7 @@
 
 This is an **unofficial, experimental Home Assistant App (formerly add-on)** that packages the pinned [Allsky project](https://github.com/AllskyTeam/allsky) for ARM64 HAOS. Allsky was created by Thomas Jacquin and is maintained by Allsky Team. The goal is to **preserve the complete upstream Allsky experience wherever it is compatible with a supervised container**, not to reimplement the application.
 
-**Latest published release: 0.0.41** · [Install](#install-or-update) · [Screenshots](#screenshots--physical-haos-lab) · [Full app documentation](allsky_runtime/DOCS.md) · [Original Allsky documentation](https://allskyteam.github.io/allsky/allsky_guide/) · [Report an issue](https://github.com/Z0472/Allsky-ha-addon/issues)
+**Latest published release: 0.0.42** · [Install](#install-or-update) · [Screenshots](#screenshots--physical-haos-lab) · [Full app documentation](allsky_runtime/DOCS.md) · [Original Allsky documentation](https://allskyteam.github.io/allsky/allsky_guide/) · [Report an issue](https://github.com/Z0472/Allsky-ha-addon/issues)
 
 ## What is included — original Allsky functionality
 
@@ -30,31 +30,31 @@ The app includes the **full original Allsky software stack and its principal nat
 The table describes **what ships and what was exercised in software tests**, not universal feature parity with a Raspberry Pi OS installation. We intentionally keep original Allsky source and behavior, but the following limits matter:
 
 - **Verified physical lab:** USB ZWO on a Raspberry Pi 4 running HAOS. Release CI also exercises original first install, camera selection/refresh, WebUI, image products, MQTT, Local/Remote Website (including isolated FTP), migration and rollback using controlled fixtures.
-- **Experimental CSI:** the original `capture_RPi`, `rpicam-still` and `libcamera` are included. The initial scope is one official HQ / IMX477 at index 0. Actual CSI access, exposures and gain controls on physical HAOS **have not been verified**; other CSI sensors and multiple CSI cameras are unsupported. Version 0.0.41 introduces experimental switching of a single existing ZWO profile to HQ and back through an HA-only setup page; physical switching is still unverified.
+- **Experimental CSI:** the original `capture_RPi`, `rpicam-still` and `libcamera` are included. The initial scope is one official HQ / IMX477 at index 0. CSI enumeration and DMA device access were confirmed on an HAOS Raspberry Pi 4, but genuine exposures and gain controls **have not been verified**; other CSI sensors and multiple CSI cameras are unsupported. Version 0.0.41 introduced experimental ZWO ↔ HQ switching; 0.0.42 fixes false multiple-camera detection caused by eight blank metadata slots. Physical switching and first genuine HQ exposure remain to be verified.
 - **Host-only operations:** GPIO/I²C accessories, Raspberry Pi OS-specific systemd/network/power operations and hardware support-archive generation are not generally available inside HAOS. Network and host management belong to Home Assistant.
 - **Some auxiliary actions remain limited:** four Helper Tools generators and standalone host support collection have documented restrictions; the native Remote Website installation requires a one-time shell action. Other upload protocols are included upstream but only FTP was exercised end to end in release CI.
 - **Storage policy remains upstream:** automatic end-of-night archive cleanup and separate Website retention settings remain original Allsky. The app stops capture below its 2 GiB free-space threshold; this is not a storage quota or automatic cleanup/recovery service.
 
-See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [0.0.41 release source](SOURCE-0.0.41.md). **This is not an official Allsky Team or Home Assistant release.**
+See [full compatibility details](allsky_runtime/DOCS.md#scope), [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) and [0.0.42 release source](SOURCE-0.0.42.md). **This is not an official Allsky Team or Home Assistant release.**
 
 ## Complete app source and reuse
 
-**The full Home Assistant adapter source for the published 0.0.41 image is available in this repository**, including the [Dockerfile](allsky_runtime/Dockerfile), startup and provisioning scripts, [upstream compatibility adaptations](allsky_runtime/patch-runtime.py), WebUI/Ingress integration, MQTT and image export, and [automated tests](allsky_runtime/tests/). This is a source release, not just an App Store manifest.
+**The full Home Assistant adapter source for the published 0.0.42 image is available in this repository**, including the [Dockerfile](allsky_runtime/Dockerfile), startup and provisioning scripts, [upstream compatibility adaptations](allsky_runtime/patch-runtime.py), WebUI/Ingress integration, MQTT and image export, and [automated tests](allsky_runtime/tests/). This is a source release, not just an App Store manifest.
 
 - You may **clone or fork** this project, review the implementation and use or modify it under the MIT license while retaining all required copyright and third-party notices.
 - **Upstream Allsky and Allsky Modules are not vendored here.** The Dockerfile fetches the corresponding projects at pinned commit IDs. This project integrates the originals rather than replacing their WebUI and processing modules.
 - **Public repo is a distribution/source snapshot.** Maintainer-controlled releases are the only releases of this app; third-party forks and their own version numbers cannot overwrite our published GHCR image or alter an installed app.
-- Source code is taken from the tested 0.0.41 release commit; one test fixture IP address was anonymized. Private lab notes, internal infrastructure, historical prototypes and private release workflows are intentionally excluded.
+- Source code is taken from the tested 0.0.42 release commit; one test fixture IP address was anonymized. Private lab notes, internal infrastructure, historical prototypes and private release workflows are intentionally excluded.
 - This is **unofficial** and remains experimental. External contributions and independent follow-on development are welcome, but there is no promise of automatic merging, ongoing maintenance or transfer of release credentials.
 
-See [source release and build notes](SOURCE-0.0.41.md) for precise provenance, dependencies and independent-build instructions.
+See [source release and build notes](SOURCE-0.0.42.md) for precise provenance, dependencies and independent-build instructions.
 
 ## Install or update
 
-Version **0.0.41** adds scoped HAOS CSI and DMA device permissions for experimental Raspberry Pi HQ / IMX477 capture and an HA-only camera selection page for existing installations. The original Allsky and Modules remain pinned at the same exact upstream commits as 0.0.40, and Protection Mode remains enabled. **Real HQ capture on HAOS still requires physical verification.** Stop the app and create a backup before updating.
+Version **0.0.42** fixes experimental HQ / IMX477 selection after HAOS camera enumeration found one actual sensor but the original metadata helper reported eight additional blank slots. Our HA adapter now filters only empty metadata and retains rejection of real duplicate cameras. Pinned upstream Allsky and Modules remain unchanged, and Protection Mode stays enabled. **Real HQ image capture has not yet been verified.** Stop the app and create a backup before updating.
 
 1. In Home Assistant open the app/add-on store and add this repository: `https://github.com/Z0472/Allsky-ha-addon`.
-2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.41**.
+2. Install **Allsky runtime preview**, or refresh the store and update the existing repository app to **0.0.42**.
 3. Keep Protection Mode enabled. Start and open the Web UI.
 4. On a new installation, use the camera wizard. An existing installation keeps its native profile; to switch from ZWO to one Raspberry Pi HQ, open **Camera setup** in the app. A failed switch restores the prior native configuration. Do not use the original ZWO-only **Refresh** action to change backend.
 
@@ -75,6 +75,8 @@ Starting with 0.0.35, Home Assistant can read the latest completed Allsky exposu
 [Example card YAML, refresh timing and troubleshooting](allsky_runtime/DOCS.md#local-camera-image-for-a-home-assistant-dashboard).
 
 ## Release notes
+
+Version **0.0.42** fixes a real HAOS Raspberry Pi 4 HQ/IMX477 detection problem: the unchanged upstream camera-info helper returned one valid sensor at index 0 and eight empty slots 1–8. The HA integration validates and removes only those empty records, including after native camera setup, without changing upstream source. ZWO profile rollback, WebUI, MQTT, archive, persistence and existing CSI/DMA grants remain intact. Raspberry Pi 3/5 and genuine HQ image capture are not yet verified. [Camera support](allsky_runtime/DOCS.md#camera-support).
 
 Version **0.0.41** enables CSI video access and DMA heap devices in the HAOS adapter and adds a protected **Camera setup** switch between one existing USB ZWO and a Raspberry Pi HQ / IMX477. Camera selection uses the original pinned Allsky native profile generator and a crash-recoverable rollback journal. The native upstream WebUI, MQTT, archive, and installed data are preserved. The first genuine HQ exposure and physical camera switching still require testing on Home Assistant OS. [Camera support](allsky_runtime/DOCS.md#camera-support).
 
@@ -149,12 +151,12 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.41`
+`ghcr.io/z0472/allsky-ha-addon-aarch64:0.0.42`
 
-Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:e53110b737009af2ee87a73340689182fa99dbb68904df4761d77908674b93cb`.
+Immutable release image: `ghcr.io/z0472/allsky-ha-addon-aarch64@sha256:61d492c42b16a1ff47b9f9b3bc46ff9b8d64316b1eef80793ec0bdd97f103528`.
 
-Reviewed source commit: `ee713a395c656697f105d8404156adf4ebdb7843`.
-[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48838912961).
+Reviewed source commit: `2c2c934b30dafd897cc37e2fc6624aacc2d1ba42`.
+[Release CI](https://github.com/Z0472/ha-allsky/actions/runs/48850086442).
 The [public verification workflow](.github/workflows/verify-image.yaml) checks anonymous pull, exact digest, ARM64 architecture, HAOS camera switching and the `rpicam-still` DMA capability. Physical IMX477 capture remains to be verified.
 
 The integration's code is MIT licensed; upstream and third-party notices apply. See [third-party information](THIRD-PARTY-NOTICES.md).
