@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.42 — experimental
+
+- Fix real Raspberry Pi HQ / IMX477 camera switching after HAOS hardware discovery passed: the pinned original metadata helper can emit eight empty `camera RPi` records after the one valid sensor. Ignore only validated empty slots in the HA adapter while rejecting duplicate, malformed and genuinely multiple cameras.
+- Validate and sanitize the adapter-generated camera inventory without editing original Allsky sources; preserve the native camera model and capabilities, other backend records, and rollback of an existing ZWO profile.
+- Include regression tests based on the observed `0=imx477` and eight blank slots, plus malformed/duplicate and two-real-camera cases. Retain the proven CSI/DMA grants of 0.0.41, the pinned upstream revisions and all native WebUI/MQTT/storage behavior.
+- Physical HQ image capture remains to be verified on actual HAOS hardware. Raspberry Pi 3/5 and other CSI sensor models are not claimed as tested.
+
 ## 0.0.41 — experimental
 
 - HAOS CSI diagnostics: RPi HQ / IMX477 was detected by host Unicam, but the existing app failed with `Could not open any dmaHeap device`. The app requests Supervisor VIDEO rules and explicit DMA heap device rules; the camera worker receives the host CSI group, and only the external `rpicam-still` executable receives narrowly scoped DAC override for HAOS root-owned DMA heaps.

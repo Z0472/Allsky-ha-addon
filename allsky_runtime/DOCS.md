@@ -1,6 +1,12 @@
-# Allsky for Home Assistant — 0.0.41
+# Allsky for Home Assistant — 0.0.42
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.42
+
+- On actual HAOS Raspberry Pi 4, `rpicam-still --list-cameras` sees one HQ/IMX477 at index 0, but the original metadata helper produced eight empty additional `camera RPi` slots. The HA integration now ignores only these validated empty entries while continuing to reject an actual second camera and malformed metadata. The upstream helper itself remains unmodified.
+- A configured USB ZWO camera can use **Camera setup** to switch to the detected HQ backend without discarding the original profile. Existing native camera settings, the WebUI, MQTT and image archive are preserved.
+- Hardware acceptance: only actual IMX477 enumeration and metadata were confirmed on an HAOS Raspberry Pi 4; real HQ image acquisition remains pending. ARM64 HAOS also runs on Raspberry Pi 3 and 5, but this add-on's CSI access and capture on those boards have not been tested.
 
 ## Changes in 0.0.41
 

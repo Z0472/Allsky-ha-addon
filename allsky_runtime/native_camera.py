@@ -260,7 +260,9 @@ def switch_backend(data, state, home, run, running, stop, start, update_variable
             data["backend"] not in ("ZWO", "RPi") or
             type(data["restart"]) is not bool):
         raise ValueError("Invalid backend request")
-    from camera_inventory import selected_inventory, rpi_discover
+    from camera_inventory import (
+        selected_inventory, rpi_discover, clean_native_rpi_inventory, rpi_choices,
+    )
     target_backend = data["backend"]
     config = state / "config"
     with (state / "provision.lock").open("a") as lock:
@@ -295,6 +297,19 @@ def switch_backend(data, state, home, run, running, stop, start, update_variable
                  "cameranumber", "Camera Number",
                  str(previous["cameranumber"]), str(target["number"]),
                  "cameratype", "Camera Type", old_backend, target_backend], 150)
+            if target_backend == "RPi":
+                # Original native generator may rescan and reintroduce blank
+                # metadata slots. Clean only proven-empty records in persistent
+                # camera data, never patch the original Allsky helper.
+                connected = config / "connected_cameras.txt"
+                native_rows = connected.read_text()
+                cleaned = clean_native_rpi_inventory(native_rows)
+                rpi_rows = [line for line in cleaned.splitlines()
+                            if line.startswith("camera\tRPi\t")]
+                if rpi_choices("\n".join(rpi_rows)) != [target]:
+                    raise ValueError("Native RPi camera inventory changed during switch")
+                if cleaned != native_rows:
+                    atomic(connected, cleaned.encode())
             settings_path = config / "settings.json"
             settings = json.loads(settings_path.read_text())
             capabilities = json.loads((config / "cc.json").read_text())

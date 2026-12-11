@@ -11,10 +11,29 @@ from activation import camera_choices
 HOME = Path("/opt/runtime/allsky")
 
 
+def _empty_native_rpi_slot(fields):
+    """Recognize only genuinely empty entries from the native Allsky helper."""
+    return (len(fields) == 17 and fields[:2] == ["camera", "RPi"]
+            and re.fullmatch(r"[0-9]", fields[2]) is not None
+            and fields[3:8] == ["", "0", "", "0", "0"]
+            and all(value in ("", "0", "0.00") for value in fields[8:]))
+
+
+def clean_native_rpi_inventory(inventory):
+    """Drop phantom slots at the HA adapter boundary, preserve all other rows."""
+    lines = []
+    for line in inventory.splitlines(keepends=True):
+        if line.startswith("camera\tRPi\t") and _empty_native_rpi_slot(
+                line.rstrip("\r\n").split("\t")):
+            continue
+        lines.append(line)
+    return "".join(lines)
+
+
 def rpi_choices(inventory):
-    """First CSI scope: official HQ/IMX477 at index zero; preserve native rows."""
+    """Accept one real HQ at index zero; never count blank metadata slots."""
     result = []
-    indices = []
+    indices = set()
     for line in inventory.splitlines():
         if not line or line.startswith("#") or line.startswith("libcamera\t"):
             continue
@@ -22,8 +41,15 @@ def rpi_choices(inventory):
         if (len(fields) != 17 or fields[:2] != ["camera", "RPi"]
                 or not re.fullmatch(r"[0-9]", fields[2])):
             raise ValueError("Invalid native RPi camera inventory")
-        indices.append(int(fields[2]))
-        if fields[2] == "0" and fields[3] == "imx477" and fields[5] == "HQ":
+        if _empty_native_rpi_slot(fields):
+            continue
+        number = int(fields[2])
+        if (number in indices or not fields[3] or not fields[5]
+                or not fields[6].isdigit() or not fields[7].isdigit()
+                or int(fields[6]) < 1 or int(fields[7]) < 1):
+            raise ValueError("Duplicate or incomplete native RPi camera")
+        indices.add(number)
+        if number == 0 and fields[3] == "imx477" and fields[5] == "HQ":
             if fields[6:8] != ["3040", "4056"]:
                 raise ValueError("Unexpected HQ sensor dimensions")
             result.append({"number": 0, "type": "RPi", "model": "HQ"})
@@ -81,7 +107,7 @@ def rpi_inventory(run, home, state):
         if output != native:
             raise ValueError("RPi discovery output differs from native inventory")
         rpi_choices(native)
-        return native
+        return clean_native_rpi_inventory(native)
 
 
 def selected_inventory(run, home, state, backend):
