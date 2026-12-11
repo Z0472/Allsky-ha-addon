@@ -28,6 +28,8 @@ jobs:
           docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -Fx "ghcr.io/z0472/allsky-ha-addon-aarch64@$EXPECTED_DIGEST"
           docker run --rm --network none --entrypoint /bin/bash "$image" -ec '
             test -r /opt/ha-web/native_camera.py
+            test -r /opt/ha-web/public/camera_switch.php
+            test -r /opt/ha-web/launcher.py
             test -r /opt/ha-web/camera_inventory.py
             test -r /opt/ha-web/first_camera_transaction.py
             test -r /opt/ha-web/dashboard_snapshot.py
@@ -40,6 +42,7 @@ jobs:
             test -x /opt/upstream/bin/capture_ZWO
             test -x /opt/upstream/bin/capture_RPi
             test -x /usr/bin/rpicam-still
+            getcap -n "$(readlink -f /usr/bin/rpicam-still)" | grep -q cap_dac_override
             test ! -e /usr/local/bin/rpicam-still
             test -r /opt/csi-evidence/packages.tsv
             test -f /opt/upstream/html/js/highcharts/code/highcharts.js
