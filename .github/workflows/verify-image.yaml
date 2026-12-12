@@ -12,8 +12,8 @@ jobs:
   verify:
     runs-on: ubuntu-24.04-arm
     env:
-      RELEASE_VERSION: "0.0.43"
-      EXPECTED_DIGEST: sha256:caad54a6d161409aecb93fbaf03adeb0b869efb2e95c9bedb1fe8aaef89b7177
+      RELEASE_VERSION: "0.0.44"
+      EXPECTED_DIGEST: sha256:51562c889d72354f3c33354f69387c11dfda0dcd34be061f4bf6df7e437660b2
     steps:
       - name: Pull public image without credentials
         shell: bash
@@ -31,6 +31,10 @@ jobs:
             test -r /opt/ha-web/public/camera_switch.php
             test -r /opt/ha-web/launcher.py
             test -r /opt/ha-web/camera_inventory.py
+            grep -Fq HA_ALLSKY_CSI_SHA256 /opt/ha-web/supervisor.py
+            grep -Fq HA_ALLSKY_CSI_SHA256 /opt/upstream/allsky.sh
+            grep -Fq save_native_settings /opt/ha-web/native_camera.py
+            grep -Fq ha_camera_setup_link /opt/ha-web/native-prepend.php
             test -r /opt/ha-web/first_camera_transaction.py
             test -r /opt/ha-web/dashboard_snapshot.py
             test -r /opt/upstream/html/allsky/index.php

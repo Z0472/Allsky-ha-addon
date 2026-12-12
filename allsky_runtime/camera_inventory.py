@@ -20,11 +20,21 @@ def _empty_native_rpi_slot(fields):
 
 
 def clean_native_rpi_inventory(inventory):
-    """Drop phantom slots at the HA adapter boundary, preserve all other rows."""
+    """Drop only empty camera records and their own synthetic Flip defaults."""
     lines = []
+    after_empty = False
     for line in inventory.splitlines(keepends=True):
-        if line.startswith("camera\tRPi\t") and _empty_native_rpi_slot(
-                line.rstrip("\r\n").split("\t")):
+        fields = line.rstrip("\r\n").split("\t")
+        if _empty_native_rpi_slot(fields):
+            after_empty = True
+            continue
+        # getRPiCameraInfo.sh emits this one control even for an empty slot.
+        # Without the slot header capture_RPi assigns it to the preceding HQ.
+        skip = after_empty and fields == [
+            "libcamera", "Flip", "Flip: 0->None 1->Horiz 2->Vert 3->Both",
+            "3", "0", "0", "NOT_SET", "ASI_FALSE", "ASI_TRUE", "ASI_FLIP"]
+        after_empty = False
+        if skip:
             continue
         lines.append(line)
     return "".join(lines)

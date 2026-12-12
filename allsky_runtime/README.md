@@ -1,5 +1,7 @@
 # Allsky runtime preview
 
+Version **0.0.44** validates camera metadata on every launch and fixes the missing configuration timestamp when switching between USB ZWO and Raspberry Pi HQ. Use the **Camera setup** link next to Camera Type to switch back. **Refresh** applies to USB ZWO only. The first genuine HQ exposure on HAOS still needs hardware verification. [Camera support](DOCS.md#camera-support).
+
 Version **0.0.43** fixes a real HQ/IMX477 backend change that returned 139 after native camera metadata was re-enumerated. Only the HA adapter changes the orchestration: it provides one validated CSI inventory to the original native install-mode settings generator. No new upstream changes. Physical HQ capture acceptance remains pending. [Camera support](DOCS.md#camera-support).
 
 Version **0.0.42** fixes HAOS HQ/IMX477 detection when the original metadata helper emits empty phantom camera slots. The Home Assistant adapter filters only proven-empty entries and preserves strict single-camera checks, ZWO rollback, the original Allsky WebUI and upstream pins. Real HQ capture still requires physical confirmation. [Camera support](DOCS.md#camera-support).

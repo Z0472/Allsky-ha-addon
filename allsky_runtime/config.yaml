@@ -1,8 +1,8 @@
 name: Allsky runtime preview
-version: "0.0.43"
+version: "0.0.44"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental ZWO and HQ/IMX477 candidate; native CSI profile switching without unsafe rescans
+description: Experimental ZWO and HQ/IMX477 capture with validated CSI metadata on every start
 stage: experimental
 arch:
   - aarch64

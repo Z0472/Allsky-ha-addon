@@ -7,6 +7,40 @@ from unittest.mock import patch, Mock
 import supervisor
 
 class SupervisorTests(unittest.TestCase):
+    def test_hq_restart_replaces_stale_inventory_only_after_validated_detection(self):
+        from hashlib import sha256
+        target = {"type": "RPi", "model": "HQ", "number": 0}
+        clean = ("camera\tRPi\t0\timx477\t0\tHQ\t3040\t4056\tASI_TRUE\tBAYER_RG"
+                 "\t1 2 0\tASI_IMG_RGB24 ASI_IMG_END\t1.55\tASI_FALSE\t12\tASI_FALSE\tASI_FALSE\n")
+        settings = {"latitude": "49N", "longitude": "14E", "cameratype": "RPi",
+                    "cameramodel": "HQ", "cameranumber": 0, "lastchanged": "2026-01-03 04:05:06"}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            config = root / "config"
+            config.mkdir()
+            path = config / "connected_cameras.txt"
+            path.write_text("stale inventory")
+            profile = config / "settings.json"
+            profile.write_text(json.dumps(settings))
+            (config / "options.json").write_text('[{"name":"dayexposure","usage":"capture"}]')
+            with (patch.object(supervisor, "STATE", root), patch.object(supervisor, "RUN", root),
+                  patch.dict(supervisor.ENV, {}), patch.object(supervisor, "refresh_variables"),
+                  patch.object(supervisor, "configure_mqtt", return_value=False),
+                  patch.object(supervisor, "disk_ok", return_value=True),
+                  patch.object(supervisor, "run"), patch.object(supervisor, "publish"),
+                  patch.object(supervisor, "spawn") as spawn,
+                  patch.object(supervisor, "selected_inventory", side_effect=[
+                      ("", []), (clean, [target])]) as probe):
+                supervisor.prepare({"capture_enabled": True})
+                spawn.assert_not_called()
+                self.assertEqual(path.read_text(), "stale inventory")
+                supervisor.prepare({"capture_enabled": True})
+                self.assertEqual(probe.call_count, 2)
+                self.assertEqual(spawn.call_args_list[0].args[0], "capture")
+                self.assertEqual(path.read_text(), clean)
+                self.assertEqual(supervisor.ENV["HA_ALLSKY_CSI_SHA256"], sha256(clean.encode()).hexdigest())
+                self.assertEqual(json.loads(profile.read_text()), settings)
+
     def tearDown(self):
         supervisor.stopping=False
         supervisor.stop(list(supervisor.children))

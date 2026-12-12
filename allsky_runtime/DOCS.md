@@ -1,6 +1,14 @@
-# Allsky for Home Assistant — 0.0.43
+# Allsky for Home Assistant — 0.0.44
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.44
+
+- In **Settings → Allsky Settings → Camera**, use the **Camera setup** link next to **Camera Type** to change between RPi HQ and USB ZWO. Connect exactly one USB ZWO when switching back. **Refresh** is available for an active ZWO profile only. Reload an old settings page if it still shows Refresh for HQ.
+- On HAOS, 0.0.43 successfully created an HQ profile but startup could stop on a missing first-save timestamp. Even after saving, a new unfiltered camera scan could cause a native capture crash. The adapter now sets the missing timestamp on validated switches and hands the fresh, cleaned camera data to the original capture program on every start. The adapter also checks native profile links through the runtime directory symlink.
+- Stop the app and back it up before updating. Keep Protection Mode enabled. If HQ is already selected and saved, start the updated app with that profile. If an earlier incomplete setup still asks for configuration, review and confirm it once in **Settings → Allsky Settings**. Avoid resetting defaults. Use **Camera setup** for switching between camera types.
+- Check **Control Deck → Last Frame** for a new exposure from the current session. A saved profile alone does not confirm capture. Physical IMX477 exposure and gain still require a test on the device.
+- The ARM64 switch test now covers the first saved frame with simulated camera data. The original CLI metadata parser sees eight additional empty camera slots, each with a Flip control.
 
 ## Changes in 0.0.43
 

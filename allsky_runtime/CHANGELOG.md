@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.44 — experimental
+
+- In the Home Assistant WebUI, open **Camera setup** directly from Camera Type to switch between HQ and ZWO. Hide the unsupported Refresh option on HQ. Preserve ZWO Refresh.
+- Fix a second Raspberry Pi HQ startup failure observed after a successful ZWO to HQ profile switch. The HA worker now supplies its freshly checked inventory to native capture on every launch. The startup script verifies it and avoids a second metadata scan.
+- Remove the synthetic Flip control paired with each known empty CSI slot. Keep the actual HQ controls and reject unsupported or ambiguous cameras.
+- Set a missing `lastchanged` after the selected profile passes validation, before restarting capture. Keep existing timestamps and model-specific hardlinks. Fix link detection through the HA config directory symlink.
+- Extend ARM64 testing through the first saved synthetic frame after a backend switch with eight empty slots. Real IMX477 capture on HAOS still requires hardware verification. Original Allsky, Modules and camera binaries are unchanged.
+
 ## 0.0.43 — experimental
 
 - Fix real HAOS Raspberry Pi HQ / IMX477 backend switching after native `makeChanges.sh` returned exit 139. The adapter now passes a validated single-camera inventory through the original Allsky install-mode camera profile generator instead of invoking a second unsanitized CSI rescan from the native WebUI mode.

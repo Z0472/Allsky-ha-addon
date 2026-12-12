@@ -191,6 +191,11 @@ def configure_camera(state, home, run, choice, previous):
             if field in previous:
                 settings[field] = previous[field]
     coordinates(settings["latitude"], settings["longitude"])
+    save_native_settings(settings_path, settings)
+
+
+def save_native_settings(settings_path, settings):
+    """Record the native first save without replacing the profile inode."""
     if not settings.get("lastchanged"):
         settings["lastchanged"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     # In-place write keeps the native model-specific hardlink. A durable journal
@@ -363,6 +368,10 @@ def switch_backend(data, state, home, run, running, stop, start, update_variable
                 fresh = camera_choices(run([str(home / "bin/zwo-inventory")], 15))
                 if target not in fresh:
                     raise ValueError("USB ZWO camera disappeared during switch")
+            # Only mark a new backend profile configured after validating
+            # settings, location and camera, while rollback is still active.
+            if not settings.get("lastchanged"):
+                save_native_settings(settings_path, settings)
             update_variables()
             if data["restart"]:
                 start()

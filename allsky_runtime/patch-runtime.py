@@ -10,8 +10,13 @@ assert n == 1, "Upstream USB reset function changed"
 old = 'get_connected_cameras_info "true" > "${ALLSKY_CONNECTED_CAMERAS_INFO}"'
 assert s.count(old) == 1
 s = s.replace(old, '''if [[ ${CAMERA_TYPE} == "RPi" ]]; then
-    # The original RPi discovery script writes its own complete inventory.
-    "${ALLSKY_UTILITIES}/getRPiCameraInfo.sh" --cmd rpicam-still --info-only >/dev/null || exit "${ALLSKY_EXIT_NO_CAMERA}"
+    # The HA worker already performed a fresh isolated metadata probe.
+    # Running getRPiCameraInfo here would overwrite its sanitized inventory.
+    csi_hash="$(sha256sum < "${ALLSKY_CONNECTED_CAMERAS_INFO}")" || exit "${ALLSKY_EXIT_NO_CAMERA}"
+    if [[ -z "${HA_ALLSKY_CSI_SHA256:-}" || "${csi_hash%% *}" != "${HA_ALLSKY_CSI_SHA256}" ]]; then
+        echo "HAOS: missing or changed CSI camera inventory" >&2
+        exit "${ALLSKY_EXIT_NO_CAMERA}"
+    fi
 else
     "${ALLSKY_BIN}/zwo-inventory" > "${ALLSKY_CONNECTED_CAMERAS_INFO}" || exit "${ALLSKY_EXIT_ERROR_STOP}"
 fi''')
@@ -53,6 +58,11 @@ s = p.read_text()
 old = r'printf("%s\t%d\t%s\n", camera_type, camera_type, model);'
 assert s.count(old) == 1, "Upstream ZWO inventory index handling changed"
 s = s.replace(old, r'printf("%s\t%d\t%s\n", camera_type, camera_number, model);', 1)
+# Follow the HA config directory symlink only, never nested symlinks.
+# Otherwise get_links misses valid pairs and tries to relink them at each start.
+old = 'find "${DIRNAME}" -inum "${INODE}" "!" -path "${x}${FILE}"'
+assert s.count(old) == 1, "Upstream native hardlink lookup changed"
+s = s.replace(old, 'find -H "${DIRNAME}" -maxdepth 1 -inum "${INODE}" "!" -path "${x}${FILE}"', 1)
 old_start = 'sudo systemctl start allsky 2> /dev/null'
 old_stop = 'sudo systemctl stop allsky 2> /dev/null'
 assert s.count(old_start) == 1 and s.count(old_stop) == 1

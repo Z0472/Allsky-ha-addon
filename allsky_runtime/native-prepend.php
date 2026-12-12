@@ -87,6 +87,24 @@ function ha_native_page_links(string $html, string $prefix, array $pages, array 
         }, $html) ?? $html;
 }
 
+// Adapt only the rendered Camera Type row on the HA settings page.
+// Keep native settings files, form submission, CSRF and POST checks intact.
+function ha_camera_setup_link(string $body): string {
+    return preg_replace_callback(
+        '~(<select\b[^>]*\bname=\x27cameratype\x27[^>]*>)(.*?)'
+        . '(</select>\s*</span>\s*</td>\s*<td\b[^>]*>\s*<span class=\x27setting-description-text\x27>)'
+        . '.*?(</span></td>)~s',
+        static function(array $m): string {
+            if (!preg_match("~<option value='(RPi|ZWO)' selected>~", $m[2], $selected)) return $m[0];
+            $hq = $selected[1] === 'RPi';
+            $options = $hq ? preg_replace("~<option value='Refresh'>[^<]*</option>~", '', $m[2]) : $m[2];
+            $hint = 'To switch between USB ZWO and Raspberry Pi HQ, open '
+                . '<a href="../camera_switch.php">Camera setup</a>.';
+            if (!$hq) $hint .= ' Refresh only checks connected ZWO cameras.';
+            return $m[1].$options.$m[3].$hint.$m[4];
+        }, $body, 1) ?? $body;
+}
+
 function ha_native_reject(int $code): never {
     http_response_code($code);
     header('Cache-Control: no-store');
@@ -385,8 +403,10 @@ if ($websiteEntry !== null && $websiteEntry !== 'getForecast.php') {
 } elseif ($entry===$root.'/index.php' || $entry===$root.'/includes/video_player.php' || ($entry===$root.'/includes/uiutil.php' && ($_GET['request']??'')==='ListFileTypeContent')) {
     // Prefix only known web URL roots in rendered markup/inline JavaScript.
     // The pinned native PHP source and all vendor JavaScript are unchanged.
-    ob_start(static function(string $body) use($prefix, $pages, $websiteLinks): string {
+    $cameraSettingsPage = $entry === $root.'/index.php' && ($page ?? '') === 'configuration';
+    ob_start(static function(string $body) use($prefix, $pages, $websiteLinks, $cameraSettingsPage): string {
         $base=$prefix.'/native/';
+        if ($cameraSettingsPage) $body = ha_camera_setup_link($body);
         $body=preg_replace('~<head\b[^>]*>~i', '$0<base href="'.htmlspecialchars($base,ENT_QUOTES).'">', $body,1);
         $body=ha_native_page_links($body, $prefix, $pages, $websiteLinks);
         $body=preg_replace_callback(

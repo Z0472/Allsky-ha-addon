@@ -1,6 +1,7 @@
 """Container-only service management; never calls systemctl or USB reset."""
 from datetime import datetime
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ from native_service import service_tick
 from native_camera import change_camera, switch_backend
 from first_start import GuidedSetup
 from camera_inventory import selected_inventory
+from settings_stage import atomic
 import first_camera_transaction
 
 HOME = Path("/opt/runtime/allsky")
@@ -196,7 +198,7 @@ def prepare(opts):
         if not opts.get("capture_enabled"):
             return
         try:
-            _, choices = selected_inventory(run, HOME, STATE, backend)
+            inventory, choices = selected_inventory(run, HOME, STATE, backend)
             matches = any(c["number"] == int(settings["cameranumber"]) and c["model"] == settings["cameramodel"] for c in choices) and sum(c["model"] == settings["cameramodel"] for c in choices) == 1
         except (ValueError, OSError, subprocess.SubprocessError):
             matches = False
@@ -213,6 +215,13 @@ def prepare(opts):
         if stopping:
             return
         (RUN / "stop-request").unlink(missing_ok=True)
+        # Publish this launch's isolated, validated CSI probe. Never reuse
+        # connected_cameras.txt left by a previous version or camera.
+        ENV.pop("HA_ALLSKY_CSI_SHA256", None)
+        if backend == "RPi":
+            payload = inventory.encode()
+            atomic(conf / "connected_cameras.txt", payload)
+            ENV["HA_ALLSKY_CSI_SHA256"] = hashlib.sha256(payload).hexdigest()
         # Only examine acquisition messages emitted after this launch. Old images,
         # notification images and previous sessions cannot complete the wizard.
         capture_log_offset = CAPTURE_LOG.stat().st_size if CAPTURE_LOG.exists() else 0

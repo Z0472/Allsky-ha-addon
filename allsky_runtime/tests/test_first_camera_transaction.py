@@ -63,6 +63,14 @@ class FreshCameraTransactionTests(unittest.TestCase):
         cleaned = clean_native_rpi_inventory(original)
         self.assertEqual(cleaned, "# native headers\n" + valid + "libcamera\tGain\t1\n")
         self.assertEqual(rpi_choices(cleaned), [HQ])
+        # A real Pi 4 also emits the unconditional Flip control for EACH
+        # empty camera. Do not attach those controls to the genuine HQ.
+        flip = ("libcamera\tFlip\tFlip: 0->None 1->Horiz 2->Vert 3->Both"
+                "\t3\t0\t0\tNOT_SET\tASI_FALSE\tASI_TRUE\tASI_FLIP\n")
+        real = valid + flip + "libcamera\tSharpness\tSharpness\n"
+        slots = "".join(row + flip for row in phantoms.splitlines(keepends=True))
+        self.assertEqual(clean_native_rpi_inventory(real + slots), real)
+        self.assertEqual(clean_native_rpi_inventory(real), real)
         # Do not silently erase another genuinely identified CSI camera.
         second = valid.replace("\t0\timx477\t", "\t1\timx219\t").replace("\tHQ\t", "\tV2\t")
         with self.assertRaisesRegex(ValueError, "Only one CSI camera"):

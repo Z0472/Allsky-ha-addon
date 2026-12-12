@@ -128,6 +128,7 @@ class CameraChangeTests(unittest.TestCase):
             # Simulate the original Allsky generator's model-specific hardlinks.
             new_settings = dict(self.old, cameratype="RPi", cameramodel="HQ",
                                 cameranumber=0, dayexposure=1)
+            new_settings.pop("lastchanged", None)
             new_caps = {"cameraType": "RPi", "cameraModel": "HQ", "cameraNumber": 0}
             for name, value in (("settings", new_settings), ("cc", new_caps)):
                 generic = self.config / (name + ".json")
@@ -142,6 +143,13 @@ class CameraChangeTests(unittest.TestCase):
             (self.config / "connected_cameras.txt").write_text(inventory + phantom)
             return ""
 
+        def verify_before_launch():
+            saved = self.config / "settings.json"
+            self.assertTrue(saved.samefile(self.config / "settings_RPi_HQ.json"))
+            self.assertRegex(json.loads(saved.read_text()).get("lastchanged", ""),
+                             r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$")
+
+        self.start.side_effect = verify_before_launch
         with (patch("camera_inventory.selected_inventory", return_value=(inventory, [target])),
               patch("camera_inventory.rpi_discover", return_value=[target])):
             result = switch_backend({"backend": "RPi", "restart": True},
