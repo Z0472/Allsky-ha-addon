@@ -31,17 +31,66 @@ if ($fp) {
     if ($info && fseek($fp, max(0, $info['size'] - 32768)) === 0) $log = fread($fp, 32768) ?: '';
     fclose($fp);
 }
-$sample = ['mode'=>null,'exposure_s'=>null,'mean'=>null,'gain'=>null,'logged_at'=>null];
-foreach (explode("\n", $log) as $line) {
-    if (preg_match('/=== Starting (daytime|nighttime) capture ===/', $line, $m)) $sample['mode']=$m[1];
-    if (preg_match('/STARTING EXPOSURE at:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*@\s*([0-9.]+)\s*(ms|sec)\b/', $line, $m)) {
-        $sample['logged_at']=$m[1];
-        $sample['exposure_s']=(float)$m[2]/($m[3]==='ms'?1000:1);
-    }
-    if (preg_match('/GOT IMAGE @ mean\s+([0-9.]+),.*?gain\s+(-?[0-9]+)/i', $line, $m)) {
-        $sample['mean']=(float)$m[1]; $sample['gain']=(int)$m[2];
-    }
+// Manual RPi exposures can omit GOT IMAGE. Use the same native measurement
+// as the overlay only when its image name matches a start in this session.
+function hq_measurement($path) {
+    if (is_link($path) || !is_file($path)) return null;
+    $raw = @file_get_contents($path, false, null, 0, 131073);
+    if ($raw === false || strlen($raw) > 131072) return null;
+    $data = json_decode($raw, true);
+    $name = $data['AS_CAMERAIMAGE']['value'] ?? null;
+    $gain = number_or_null($data['AS_GAIN']['value'] ?? null);
+    $mean = number_or_null($data['AS_MEAN']['value'] ?? null);
+    $us = number_or_null($data['AS_EXPOSURE_US']['value'] ?? null);
+    if (!is_string($name) || !preg_match('/-([0-9]{14})\.(?:jpe?g|png)$/iD', $name, $m)
+        || $gain === null || $gain <= 0 || $mean === null || $mean < 0 || $mean > 1
+        || $us === null || $us <= 0) return null;
+    return ['stamp'=>$m[1], 'gain'=>$gain, 'mean'=>$mean, 'exposure_s'=>$us/1000000];
 }
+
+$type = $cc['cameraType'] ?? null;
+$native = $type === 'RPi' ? hq_measurement($base.'/tmp/extra/allsky_camera.json') : null;
+$empty = ['mode'=>null,'exposure_s'=>null,'mean'=>null,'gain'=>null,'logged_at'=>null];
+$sample = $empty;
+$pending = null;
+foreach (explode("\n", $log) as $line) {
+    $modeStart = preg_match('/=== Starting (daytime|nighttime) (?:capture|focus mode) ===/', $line, $m);
+    if ($modeStart || str_contains($line, '***** Starting Allsky *****')) {
+        $sample = $empty;
+        $pending = null;
+        if ($modeStart) $sample['mode'] = $m[1];
+        continue;
+    }
+    if (preg_match('/STARTING EXPOSURE at:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*@\s*(\d+(?:\.\d+)?)\s*(us|ms|sec)\b/', $line, $m)) {
+        $seconds = number_or_null($m[2]);
+        if ($seconds === null) continue;
+        $pending = $empty;
+        $pending['mode'] = $sample['mode'];
+        $pending['logged_at'] = $m[1];
+        $pending['exposure_s'] = $seconds / ['us'=>1000000,'ms'=>1000,'sec'=>1][$m[3]];
+        if ($native && $native['stamp'] === str_replace(['-', ' ', ':'], '', $m[1])) {
+            $sample = array_replace($pending, array_intersect_key($native, $empty));
+            $pending = null;
+        }
+        continue;
+    }
+    if ($pending === null) continue;
+    if ($type === 'RPi' && preg_match('/^\s*>\s*GOT IMAGE:\s*shutter_us:\s*[^,]+,\s*gain:\s*(\d+(?:\.\d+)?),\s*mean:\s*(\d+(?:\.\d+)?),/', $line, $m)) {
+        $gain = number_or_null($m[1]);
+        $mean = number_or_null($m[2]);
+    } elseif ($type === 'ZWO' && preg_match('/^\s*>\s*GOT IMAGE @ mean\s+(\d+(?:\.\d+)?),\s*(?:\(auto\)\s+)?gain\s+(-?\d+)\.\s*$/', $line, $m)) {
+        $mean = number_or_null($m[1]);
+        $gain = number_or_null($m[2]);
+    } else {
+        continue;
+    }
+    if ($gain === null || $mean === null || $mean < 0 || $mean > 1) continue;
+    $sample = $pending;
+    $sample['gain'] = $gain;
+    $sample['mean'] = $mean;
+}
+// Hold the last complete measurement while another exposure is in progress.
+if ($pending !== null && $sample['gain'] === null) $sample = $pending;
 // Focus is an applied native setting, not a day/night log marker.
 if (($state['capture']??false)===true && in_array($settings['focusmode']??false,[true,1,'true','1'],true)) {
     $sample['mode']='focus';

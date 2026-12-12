@@ -29,6 +29,29 @@ class FirstStartTests(unittest.TestCase):
             self.assertEqual(json.loads(g.status.read_text())["state"],"starting")
             (run/"status.json").write_text('{"capture":true,"capture_state":"started"}')
             g.tick();self.assertEqual(json.loads(g.status.read_text())["state"],"started")
+    def test_missing_hq_on_restart_reports_worker_failure_after_prepare(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "config").mkdir()
+            (root / "config/settings.json").write_text('{"cameratype":"RPi"}')
+            (root / "guided-capture.json").write_text('{"enabled":true}')
+            (root / "guided-status.json").write_text('{"state":"started"}')
+            worker = {"capture": False, "capture_state": "camera_missing_or_changed"}
+
+            def prepare(options):
+                self.assertTrue(options["capture_enabled"])
+                (root / "status.json").write_text(json.dumps(worker))
+                # The wizard has not yet observed the new worker result.
+                self.assertEqual(json.loads(guided.status.read_text())["state"], "started")
+
+            guided = GuidedSetup(root, root, {"guided_setup": True}, Mock(), prepare,
+                                 Mock(), lambda: False)
+            self.assertTrue(guided.start())
+            result = json.loads(guided.status.read_text())
+            self.assertEqual(result["state"], "configured_error")
+            self.assertEqual(result["reason"], worker["capture_state"])
+            self.assertFalse(guided.awaiting_capture)
+
     def test_no_camera_no_capture(self):
         with TemporaryDirectory() as d:
             p=Mock();g=GuidedSetup(d,d,{"guided_setup":True},Mock(return_value=""),p,Mock(),lambda:False)

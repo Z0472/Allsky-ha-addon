@@ -1,5 +1,7 @@
 # Allsky runtime preview
 
+Version **0.0.45** shows RPi HQ gain and image mean in Control Deck. It keeps ZWO gain zero visible, uses native measurements from the active camera and clears old readings when capture restarts. Keep the existing camera profile when updating.
+
 Version **0.0.44** validates camera metadata on every launch and fixes the missing configuration timestamp when switching between USB ZWO and Raspberry Pi HQ. Use the **Camera setup** link next to Camera Type to switch back. **Refresh** applies to USB ZWO only. The first genuine HQ exposure on HAOS still needs hardware verification. [Camera support](DOCS.md#camera-support).
 
 Version **0.0.43** fixes a real HQ/IMX477 backend change that returned 139 after native camera metadata was re-enumerated. Only the HA adapter changes the orchestration: it provides one validated CSI inventory to the original native install-mode settings generator. No new upstream changes. Physical HQ capture acceptance remains pending. [Camera support](DOCS.md#camera-support).

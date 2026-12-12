@@ -1,6 +1,12 @@
-# Allsky for Home Assistant — 0.0.44
+# Allsky for Home Assistant — 0.0.45
 
 Unofficial experimental ARM64 Home Assistant OS app based on the original Allsky runtime and WebUI. Install the prebuilt image through https://github.com/Z0472/Allsky-ha-addon; Raspberry Pi compilation is not required. Keep Protection Mode enabled.
+
+## Changes in 0.0.45
+
+- **Control Deck → Acquisition Telemetry** shows the measured gain and image mean for Raspberry Pi HQ. A gain of one appears as **1.00** on HQ. USB ZWO keeps its integer gain, including **0**.
+- The panel uses the original camera measurements. It matches the HQ metadata file to the exposure start, including for manual exposures. It can also read the native auto-exposure log. During the next exposure the panel retains the last complete reading. A dash means no measurement is available yet. Processing or rejection of an image can leave the preview behind the latest measurement.
+- Stop the app and back it up before updating through Home Assistant. Keep the existing profile and Protection Mode enabled. After capture resumes, check a new frame and compare gain with the overlay for that exposure. Reload the page if an old tab still shows the previous display.
 
 ## Changes in 0.0.44
 
@@ -215,7 +221,7 @@ Enable **Star Count** and **Clear Sky Indicator** in **Module Manager → Nightt
 
 ## Scope
 
-Version 0.0.39 retains USB ZWO capture on aarch64 HAOS and includes the experimental single-HQ RPi backend. The wizard selects supported cameras reported by native enumeration. The original WebUI retains USB ZWO refresh/model selection and ordinary settings saves for the selected backend. Physical CSI acceptance on HAOS remains pending. Host OS administration, module installation and upstream in-place upgrades remain outside this release. Some upstream auxiliary tools/routes remain unavailable. This is not a claim of complete desktop/Linux-host feature parity.
+The app supports USB ZWO capture on aarch64 HAOS and an experimental single Raspberry Pi HQ (IMX477) at index 0. A physical HAOS Raspberry Pi 4 on 0.0.44 switched from ZWO to HQ, captured a daytime frame and produced a new HQ frame after an app restart. This lensless test does not establish outdoor image quality, night performance or compatibility with other boards. Use Camera setup to switch camera types. The original WebUI retains USB ZWO Refresh and model selection. Host OS administration, module installation and upstream in-place upgrades remain outside the scope of this app.
 
 Software acceptance exercises original native provisioning through Ingress, metadata and settings hardlinks, interrupted-install recovery, fresh CSI frame readiness, day/night/focus/dark processing, device-loss simulation and container restart. Native USB profile creation and camera replacement, native pages/assets, settings/overlay/chart/module writes, MQTT, archive products and persistent storage also pass their regression checks. Cold migration and independent rollback use the exact released 0.0.37 image and include negative corruption checks. These are isolated container tests, not an actual Supervisor backup/restore. Real camera acquisition, physical HA Ingress interaction, night products and Supervisor backup/restore still require acceptance on hardware for this exact version. Host functions remain managed by Home Assistant OS.
 

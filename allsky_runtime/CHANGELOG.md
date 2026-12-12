@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.45 — experimental
+
+- Fix missing or stale **Reported Gain** and **Reported Image Mean** for Raspberry Pi HQ (IMX477) in Control Deck and the optional read-only presentation.
+- Show HQ gain with two decimals, retain integer USB ZWO gain including zero, and distinguish measured brightness from the target.
+- Match native camera metadata to exposure starts for manual HQ capture. Discard readings from prior capture sessions. No changes to camera settings, upstream pins, capture programs or native WebUI.
+- Test both native log formats, the dashboard display and native software capture through PHP on ARM64.
+
 ## 0.0.44 — experimental
 
 - In the Home Assistant WebUI, open **Camera setup** directly from Camera Type to switch between HQ and ZWO. Hide the unsupported Refresh option on HQ. Preserve ZWO Refresh.

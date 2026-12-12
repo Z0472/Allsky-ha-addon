@@ -22,9 +22,10 @@ async function update(){
         show('model',c.model||'Not configured');show('cameraType',c.type?(c.type+' · '+(c.color===true?'Color':c.color===false?'Monochrome':'Sensor type unknown')):null);
         show('resolution',finite(c.width)&&finite(c.height)?c.width+' × '+c.height:null);
         show('pixel',finite(c.pixel_um)?c.pixel_um+' µm':null);show('adc',finite(c.bit_depth)?c.bit_depth+' bit':null);
-        show('mode',s.mode==='focus'?'Focus':s.mode==='daytime'?'Daytime':s.mode==='nighttime'?'Nighttime':null);show('exposure',finite(s.exposure_s)?(s.exposure_s<1?(s.exposure_s*1000).toFixed(2)+' ms':s.exposure_s.toFixed(2)+' s'):null);show('gain',s.gain);
+        show('mode',s.mode==='focus'?'Focus':s.mode==='daytime'?'Daytime':s.mode==='nighttime'?'Nighttime':null);show('exposure',finite(s.exposure_s)?(s.exposure_s<1?(s.exposure_s*1000).toFixed(2)+' ms':s.exposure_s.toFixed(2)+' s'):null);
+        show('gain',finite(s.gain)&&c.type==='RPi'?s.gain.toFixed(2):s.gain);
         show('mean',finite(s.mean)?s.mean.toFixed(3):null);$('meanBar').style.width=finite(s.mean)?Math.min(100,Math.max(0,s.mean*100))+'%':'0%';
-        show('sampleTime',s.logged_at?'Last exposure start: '+s.logged_at+' (capture log)':null);
+        show('sampleTime',s.logged_at?'Exposure started '+s.logged_at:null);
         show('upstream',h.upstream);show('architecture',h.architecture);show('capture',d.capture_state);show('periodic',d.periodic?'Running':'Stopped');
         const f=d.frame;
         if(f&&typeof f.url==='string'&&/^current\/[A-Za-z0-9_-][A-Za-z0-9_.-]*[.](jpg|jpeg|png)$/.test(f.url)&&finite(f.mtime)&&finite(f.bytes)){

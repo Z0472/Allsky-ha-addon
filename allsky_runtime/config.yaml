@@ -1,8 +1,8 @@
 name: Allsky runtime preview
-version: "0.0.44"
+version: "0.0.45"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental ZWO and HQ/IMX477 capture with validated CSI metadata on every start
+description: Experimental USB ZWO and HQ/IMX477 capture with camera gain and image mean in Control Deck
 stage: experimental
 arch:
   - aarch64
