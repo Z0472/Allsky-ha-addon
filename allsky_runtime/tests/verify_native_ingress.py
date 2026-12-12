@@ -16,6 +16,7 @@ message_store=Path(sys.argv[2])  # Same server volume, mounted read-only in this
 message_snapshot=(message_store.read_bytes(), message_store.stat().st_mtime_ns)
 assert b"href='/?page=helper&helper=startrails_settings'" in message_snapshot[0]
 assert b"\t/index.php?page=helper&helper=startrails_settings\n" in message_snapshot[0]
+assert b"href='/index.php?page=helper&helper=bad_images&html=true'" in message_snapshot[0]
 prefix="/api/hassio_ingress/ci_native_webui"
 base=origin+"/native/"
 headers={"X-Ingress-Path":prefix,"X-Remote-User-Id":"ci-admin",
@@ -270,6 +271,19 @@ def verify_system_message_links():
             assert target.path == ingress + "/native/index.php", target
             assert parse_qs(target.query) == expected_query and not target.fragment, target
 
+        warning = marked_anchor("ci-bad-images")
+        assert warning.get("target") in (None, "", "_self") and not warning.get("external"), warning
+        report = urlsplit(urljoin(document_base, warning["href"]))
+        assert (report.scheme, report.netloc) == (expected_origin.scheme, expected_origin.netloc)
+        assert report.path == ingress + "/native/index.php" and not report.fragment, report
+        assert report.query == "page=helper&helper=bad_images", report
+        relative = report.path.removeprefix(ingress) + "?" + report.query
+        status, page = request(relative, extra_headers=click_headers, follow_redirect=False)
+        assert status == 200 and "data-helper='bad_images'" in page, (status, page[:300])
+        assert request(relative, admin=False, extra_headers=click_headers)[0] == 403
+        assert request(relative + "&html=true", extra_headers=click_headers)[0] == 404
+        assert request(relative + "&extra=1", extra_headers=click_headers)[0] == 404
+
         external = marked_anchor("ci-external-message-link")
         assert external.get("href") == external_url, external
         assert external.get("external") == "true" and external.get("target") == "_blank", external
@@ -290,6 +304,7 @@ def verify_system_message_links():
         assert code == 200 and "data-helper='startrails_settings'" in helper, (target, code, helper[:500])
         assert "Fatal error" not in helper and timestamp in unescape(helper), (target, helper[:500])
     assert_messages_unchanged()
+    print("PASS: bad images warning opens the read-only helper under both Ingress prefixes")
     print("Legacy message and URL-column links open the original Startrails helper under both Ingress prefixes; external URL, raw message bytes and timestamp retained")
     return saved_filetime
 

@@ -1,12 +1,14 @@
 # Allsky for HA
 
-**Stable release 1.0.0** · Unofficial Home Assistant OS app · ARM64
+**Stable release 1.0.1** · Unofficial Home Assistant OS app · ARM64
 
 Run [Allsky](https://github.com/AllskyTeam/allsky) on the same Raspberry Pi as Home Assistant OS. Connect a **ZWO ASI over USB**, a **Raspberry Pi HQ (IMX477) over CSI**, or both. **One camera captures at a time.** Use Camera setup to switch without unplugging either camera or reinstalling the app.
 
 [Install or update](#install-or-update) · [Switch cameras](#switch-cameras) · [User guide](allsky_runtime/DOCS.md) · [Screenshots](#screenshots--physical-haos-lab) · [Source and build guide](DEVELOPMENT.md) · [Release history](allsky_runtime/CHANGELOG.md)
 
 Allsky was created by Thomas Jacquin and is maintained by [Allsky Team](https://github.com/AllskyTeam). This independent app packages their software for Home Assistant OS. Version 1.0.0 marks the completion of the original integration project. Allsky and Allsky Modules retain their own versions and release schedules.
+
+**Version 1.0.1** fixes HQ restarts during an exposure, neutral manual white balance for the unset gain pair, warning images and the Bad Images Info link in Home Assistant. [Read the release notes](SOURCE-1.0.1.md) for details.
 
 ## Install or update
 
@@ -54,7 +56,7 @@ Home Assistant provides authenticated Ingress and persistent app storage. The in
 ## Hardware coverage and limits
 
 - A Raspberry Pi 4 running HAOS captured images with a ZWO ASI120MM Mini. Switching back to ZWO was confirmed during development. Version 0.0.44 switched from ZWO to HQ, captured a daytime frame and captured again after an app restart. This test used a lensless IMX477.
-- ARM64 tests exercise both camera paths with simulated input. The [release record](SOURCE-1.0.0.md) distinguishes those tests from physical observations. A complete night on HQ, optical quality, other CSI sensors and Raspberry Pi 5 remain unverified.
+- ARM64 tests exercise both camera paths with simulated input. The [release record](SOURCE-1.0.1.md) distinguishes those tests from physical observations. A complete night on HQ, optical quality, other CSI sensors and Raspberry Pi 5 remain unverified.
 - Home Assistant OS manages host power and networking. Host-specific diagnostics, GPIO/I²C accessories and some helper actions have limits. Review [scope](allsky_runtime/DOCS.md#scope) and [storage and retention](allsky_runtime/DOCS.md#storage-and-retention) before unattended use.
 
 ### Raspberry Pi 5
@@ -134,4 +136,4 @@ A separate, read-only view captured on 6 December 2026, from an earlier developm
 
 ## Image provenance
 
-The Home Assistant store installs `ghcr.io/z0472/allsky-ha-addon-aarch64:1.0.0`. The [release record](SOURCE-1.0.0.md) lists its immutable digest, upstream revisions and test coverage. The [public verification workflow](https://github.com/Z0472/Allsky-ha-addon/actions/workflows/verify-image.yaml) verifies source checksums, pulls the image anonymously and compares the shipped adapter files against the public source.
+The Home Assistant store installs `ghcr.io/z0472/allsky-ha-addon-aarch64:1.0.1`. The [release record](SOURCE-1.0.1.md) lists its immutable digest, upstream revisions and test coverage. The [public verification workflow](https://github.com/Z0472/Allsky-ha-addon/actions/workflows/verify-image.yaml) verifies source checksums, pulls the image anonymously and compares the shipped adapter files against the public source.

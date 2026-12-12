@@ -72,7 +72,11 @@ function ha_native_page_links(string $html, string $prefix, array $pages, array 
                     !isset($url['query'])) return $tag;
                 parse_str($url['query'], $query);
                 if (!is_string($query['page'] ?? null) || !in_array($query['page'], $pages, true)) return $tag;
-                $destination = $prefix.'/native/index.php?'.$url['query'];
+                // The native bad-frame warning includes a standalone report flag.
+                // Its HA helper already requests HTML. Keep the route allowlist strict.
+                $route = $url['query'] === 'page=helper&helper=bad_images&html=true'
+                    ? 'page=helper&helper=bad_images' : $url['query'];
+                $destination = $prefix.'/native/index.php?'.$route;
             }
             $href = htmlspecialchars($destination
                 . (isset($url['fragment']) ? '#'.$url['fragment'] : ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

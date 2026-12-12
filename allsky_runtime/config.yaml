@@ -1,5 +1,5 @@
 name: Allsky for HA
-version: "1.0.0"
+version: "1.0.1"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
 description: Unofficial Allsky integration for USB ZWO ASI and Raspberry Pi HQ (IMX477), one active camera at a time

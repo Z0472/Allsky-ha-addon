@@ -73,12 +73,31 @@ def run(args, timeout=60):
 
 
 def spawn(name, args, log=None):
+    env = ENV
+    if name == "capture" and ENV.get("HA_ALLSKY_CSI_SHA256"):
+        # Scope the CLI adapter to the validated HQ capture session. Never
+        # modify the shared PATH used for discovery, periodic jobs or ZWO.
+        csi_bin = Path(__file__).resolve().with_name("csi-bin")
+        env = dict(ENV, PATH=str(csi_bin) + os.pathsep + ENV["PATH"])
     if log is None:
-        p = subprocess.Popen(args, env=ENV, start_new_session=True)
+        p = subprocess.Popen(args, env=env, start_new_session=True)
     else:
         with open(log, "a") as out:
-            p = subprocess.Popen(args, env=ENV, start_new_session=True, stdout=out, stderr=subprocess.STDOUT)
+            p = subprocess.Popen(args, env=env, start_new_session=True, stdout=out, stderr=subprocess.STDOUT)
     children[name] = p
+
+def _group_exited(pgid, deadline):
+    # wait() only reaps the shell. A signalled camera process can still own
+    # the device until the kernel finishes its exit. Probe only our own group.
+    while True:
+        try:
+            os.killpg(pgid, 0)
+        except ProcessLookupError:
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(.02)
+
 
 def stop(names):
     processes = [(n, children[n]) for n in names if n in children]
@@ -91,9 +110,14 @@ def stop(names):
         except subprocess.TimeoutExpired: pass
     # Clean up remaining group members even when the parent has already exited.
     for n, p in processes:
-        try: os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError: pass
+        hq = n == "capture" and ENV.get("HA_ALLSKY_CSI_SHA256")
+        force = not hq or not _group_exited(p.pid, deadline)
+        if force:
+            try: os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError: pass
         p.wait()
+        if hq and force and not _group_exited(p.pid, time.monotonic() + 1):
+            print("HQ capture group has not exited after forced stop", file=sys.stderr, flush=True)
         children.pop(n, None)
 
 def handle_signal(*_):

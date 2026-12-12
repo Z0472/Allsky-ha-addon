@@ -1,6 +1,6 @@
 # Allsky for HA
 
-**Version 1.0.0** · Unofficial Home Assistant OS app · ARM64
+**Version 1.0.1** · Unofficial Home Assistant OS app · ARM64
 
 Run Allsky on the Raspberry Pi that hosts Home Assistant OS. You can leave a USB ZWO ASI and a Raspberry Pi HQ connected at the same time and switch between them. The app runs one capture session at a time.
 
@@ -54,6 +54,12 @@ Automatic detection is an alternative. If `camera_auto_detect=1` already detects
 | Raspberry Pi HQ | CSI | One official IMX477 at camera index 0. The native RPi capture program uses `rpicam-still` and `libcamera`. |
 
 Other CSI sensors, multiple CSI cameras and simultaneous exposures from two cameras are outside the scope of this app. The broader [upstream requirements](https://github.com/AllskyTeam/allsky/blob/a3d160569849a883be8edce4c8e0106bd5e4197d/README.md#requirements) also cover other installations.
+
+### HQ exposure and warnings
+
+With **Auto White Balance** off and **Red Balance** and **Blue Balance** both set to zero, the HA adapter passes neutral gains of 1 and 1 to the HQ camera for that exposure. Saved values stay as entered. This applies to daytime and nighttime capture. Automatic mode and custom gains pass through unchanged.
+
+When **Consistent Delays Between Images** is on, a 60-second maximum exposure and 30-second delay give a nominal 90-second interval even for short exposures. Allow several frames after a large change in light. A **Bad Image** message means that the camera returned a frame outside your brightness limits. Follow **Bad Images Info Help Tool** in the warning or open **Helper Tools** to review rejected frames. A camera timeout is a separate error.
 
 ### Replacing a USB ZWO with another ZWO
 

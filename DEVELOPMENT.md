@@ -17,9 +17,15 @@ The app runs the original Allsky capture and processing stack under Home Assista
 
 ## Upstream boundary
 
-The build fetches [Allsky](https://github.com/AllskyTeam/allsky/tree/a3d160569849a883be8edce4c8e0106bd5e4197d) and [Allsky Modules](https://github.com/AllskyTeam/allsky-modules/tree/f4630db572c3e9e0edde3ed2365d5115ad14ac1c) at specific commits. The [release record](SOURCE-1.0.0.md) identifies the tested image. The original WebUI, capture binaries, processing scripts and Publish Data module provide the core functionality.
+The build fetches [Allsky](https://github.com/AllskyTeam/allsky/tree/a3d160569849a883be8edce4c8e0106bd5e4197d) and [Allsky Modules](https://github.com/AllskyTeam/allsky-modules/tree/f4630db572c3e9e0edde3ed2365d5115ad14ac1c) at specific commits. The [release record](SOURCE-1.0.1.md) identifies the tested image. The original WebUI, capture binaries, processing scripts and Publish Data module provide the core functionality.
 
 Review [patch-runtime.py](allsky_runtime/patch-runtime.py) for the guarded build-time changes and [zwo-camera-count.patch](allsky_runtime/zwo-camera-count.patch) for the existing ZWO enumeration adjustment. [editor_build](allsky_runtime/editor_build/) prepares the editor assets and font substitutions. These adaptations are applied to the container build. Keep each change explicit and test it again when moving either upstream pin. Use the Home Assistant app update mechanism so the UI, binaries, dependencies and adapter stay together.
+
+### HQ capture in 1.0.1
+
+The [supervisor](allsky_runtime/supervisor.py) adds [a small GNU timeout adapter](allsky_runtime/csi-bin/timeout) to the search path of the validated HQ capture session only. It keeps the camera in the session’s process group and passes neutral gains for the zero manual pair. GNU timeout still enforces the original deadline. The adapter passes unrelated commands through unchanged. [Command tests](allsky_runtime/tests/test_csi_command.py) cover explicit gains, automatic white balance, deadline expiry, group cleanup and isolation from other services.
+
+The image maps the notification font to the immutable copy of Liberation Sans Bold supplied by the existing build. The WebUI adapter normalizes the exact bad-image warning URL when rendering it. The stored message and request allowlist stay intact.
 
 ## How switching works
 
@@ -52,11 +58,11 @@ Use Docker Buildx on a native ARM64 host, or configure ARM64 emulation before bu
 
 ```bash
 docker buildx build --platform linux/arm64 --load \
-  --tag allsky-ha-local:1.0.0 \
+  --tag allsky-ha-local:1.0.1 \
   --file allsky_runtime/Dockerfile allsky_runtime
 
 docker run --rm --network none --read-only --entrypoint /bin/bash \
-  allsky-ha-local:1.0.0 -ec '
+  allsky-ha-local:1.0.1 -ec '
     test -x /opt/upstream/bin/capture_RPi
     test -x /opt/upstream/bin/capture_ZWO
     test -x /usr/bin/rpicam-still

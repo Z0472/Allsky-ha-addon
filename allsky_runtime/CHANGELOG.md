@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — stable
+
+- Raspberry Pi HQ uses neutral red and blue gains for a manual white balance of zero on both channels. This keeps the camera from switching to automatic white balance during long exposures. Automatic mode and explicit nonzero values are preserved.
+- Restarting capture from the WebUI now stops the active HQ camera command along with its capture session. The original exposure timeout remains in force.
+- Restore warning images using the bundled Liberation Sans Bold font. The **Bad Images Info Help Tool** link also works in warnings saved before the update.
+- The update leaves stored camera profiles, day and night timings, image rejection thresholds, MQTT settings, permissions and the two upstream revisions unchanged.
+
 ## 1.0.0 — stable
 
 - **Allsky for HA** replaces **Allsky runtime preview** in the store and sidebar. Update in place to keep the current camera profile, options and archive. Keep Protection Mode enabled.

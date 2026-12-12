@@ -59,6 +59,11 @@ COPY --from=build /opt/upstream/scripts /opt/upstream/scripts
 COPY --from=build /opt/upstream/allsky.sh /opt/upstream/remoteWebsiteInstall.sh /opt/upstream/
 COPY --from=build /opt/upstream/notificationImages /opt/upstream/notificationImages
 COPY --from=build /opt/upstream/config_repo /opt/upstream/config_repo
+# The pinned notification script asks ImageMagick for Helvetica-Bold.
+# Use the immutable Liberation Sans Bold already installed by font_policy.
+RUN test -s /opt/upstream/config_repo/overlay/system_fonts/Arial_Bold.ttf && \
+    sed -i '/<\/typemap>/i\  <type name="Helvetica-Bold" family="Helvetica" weight="700" style="normal" glyphs="/opt/upstream/config_repo/overlay/system_fonts/Arial_Bold.ttf"/>' /etc/ImageMagick-6/type.xml && \
+    convert -size 320x140 xc:black -font Helvetica-Bold -pointsize 24 -fill yellow -gravity center -annotate 0 WARNING null:
 COPY --from=build /opt/upstream/html /opt/upstream/html
 COPY --from=build /opt/module-source/allsky_publishdata/allsky_publishdata.py /opt/allsky/modules/allsky_publishdata.py
 COPY --from=build /opt/module-source/allsky_publishdata/requirements.txt /opt/ha-web/publishdata-requirements.txt
@@ -69,6 +74,8 @@ RUN python3 /opt/ha-web/patch-runtime.py && bash -n /opt/upstream/allsky.sh && b
 RUN python3 -m venv /opt/upstream/venv && /opt/upstream/venv/bin/pip install --no-cache-dir -r /opt/upstream/config_repo/requirements-bookworm-64.txt pyserial smbus2 -r /opt/ha-web/publishdata-requirements.txt && /opt/upstream/venv/bin/pip check
 RUN ln -s /opt/upstream/bin/sunwait /usr/local/bin/sunwait
 COPY native-sunwait /opt/ha-web/native-bin/sunwait
+COPY csi-bin/timeout /opt/ha-web/csi-bin/timeout
+RUN chmod 755 /opt/ha-web/csi-bin/timeout && bash -n /opt/ha-web/csi-bin/timeout
 RUN groupadd --system allsky && useradd --system --gid allsky --create-home allsky && mkdir -p /opt/runtime/allsky /opt/ha-web /run/ha-allsky /var/log && touch /var/log/allsky.log /var/log/allskyperiodic.log && chown allsky:allsky /var/log/allsky.log /var/log/allskyperiodic.log && chown allsky:allsky /opt/runtime/allsky /run/ha-allsky && ldd /opt/upstream/bin/* > /tmp/linked-libraries && ! grep -q 'not found' /tmp/linked-libraries
 COPY bootstrap.sh start.sh NativeOverlaySelectionStage.php NativeOverlayReader.php NativeOverlayDrafts.php editor_drafts.php /opt/ha-web/
 COPY lighttpd.conf php-fpm.conf native-prepend.php /opt/ha-web/

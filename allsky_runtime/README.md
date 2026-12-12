@@ -1,6 +1,6 @@
 # Allsky for HA
 
-**1.0.0 · Stable** · Unofficial app for ARM64 Home Assistant OS
+**1.0.1 · Stable** · Unofficial app for ARM64 Home Assistant OS
 
 Run the original Allsky capture programs, WebUI and processing modules on the same host as Home Assistant. A USB ZWO ASI and a Raspberry Pi HQ (IMX477) can remain connected. Select one active camera in **Camera setup** and check the next frame in **Control Deck**.
 
