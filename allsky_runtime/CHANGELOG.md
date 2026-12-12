@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — stable
+
+- **Allsky for HA** replaces **Allsky runtime preview** in the store and sidebar. Update in place to keep the current camera profile, options and archive. Keep Protection Mode enabled.
+- The first stable release brings together USB ZWO ASI and Raspberry Pi HQ (IMX477) capture. Both cameras can remain connected. Use **Camera setup** to switch between them, with one active at a time.
+- The guide covers setup, switching, checking the first image, Control Deck telemetry and recovery. The capture code, camera settings, upstream revisions and access permissions are unchanged from 0.0.45.
+
 ## 0.0.45 — experimental
 
 - Fix missing or stale **Reported Gain** and **Reported Image Mean** for Raspberry Pi HQ (IMX477) in Control Deck and the optional read-only presentation.

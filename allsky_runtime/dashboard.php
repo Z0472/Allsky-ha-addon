@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HA-Allsky | Control Deck</title><link rel="stylesheet" href="./dashboard.css"></head>
 <body><main>
 <header><div class="brand"><div class="mark" aria-hidden="true">✦</div><div><div class="eyebrow">HOME ASSISTANT / OBSERVATORY</div><h1>ALLSKY <span>CONTROL DECK</span></h1></div></div><div class="badge" id="status" role="status">CONNECTING</div></header>
-<div class="intro"><div><p class="eyebrow">EXPERIMENTAL INTEGRATION / PROOF OF CONCEPT</p><h2>Live sky monitor</h2><p>Native Allsky acquisition · Home Assistant OS · Single host</p></div><div class="clock"><small>LOCAL TIME</small><strong id="clock">—</strong></div></div>
+<div class="intro"><div><p class="eyebrow">ALLSKY FOR HA</p><h2>Live sky monitor</h2><p>Native Allsky acquisition · Home Assistant OS · Single host</p></div><div class="clock"><small>LOCAL TIME</small><strong id="clock">—</strong></div></div>
 <!-- INTERNAL CAMERA SETUP BEGIN -->
 <?php if (!is_file("/data/ha-allsky-runtime/config/settings.json")): ?>
-<section class="panel"><div class="panel-head">FIRST CAMERA SETUP</div><div class="pad"><p>Connect your USB camera and complete the initial configuration.</p><a href="./setup.php">Open camera setup</a></div></section>
+<section class="panel"><div class="panel-head">FIRST CAMERA SETUP</div><div class="pad"><p>Connect a USB ZWO or Raspberry Pi HQ and complete the initial configuration.</p><a href="./setup.php">Open camera setup</a></div></section>
 <?php endif; ?>
 <!-- INTERNAL CAMERA SETUP END -->
 <div class="layout"><section class="panel visual"><div class="panel-head"><span>01 / CURRENT CAMERA FRAME</span><button id="fullscreen" type="button">Full screen</button></div><div class="viewport" id="viewport"><img id="frame" alt="Latest camera frame" hidden><div id="placeholder">Awaiting a camera image</div></div><div class="frame-footer"><div class="frame-tag" id="frameStatus">NO FRAME</div><div><small>LAST FRAME</small><strong id="frameTime">—</strong></div><div><small>FILE SIZE</small><strong id="frameSize">—</strong></div><div><small>FRAME AGE</small><strong id="frameAge">—</strong></div></div></section>

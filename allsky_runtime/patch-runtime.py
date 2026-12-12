@@ -313,7 +313,7 @@ assert s.count(old) == 1, "Upstream support controls changed"
 s = s.replace(old, '<button type="button" class="btn btn-danger" disabled>Generate</button>')
 old = '<table id="as-support-files"'
 assert s.count(old) == 1
-s = s.replace(old, '<p class="alert alert-info">For Home Assistant app diagnostics, open Settings &rarr; Apps &rarr; Allsky runtime preview &rarr; Log. '
+s = s.replace(old, '<p class="alert alert-info">For Home Assistant app diagnostics, open Settings &rarr; Apps &rarr; Allsky for HA &rarr; Log. '
               'Generating a Raspberry Pi support archive requires a standalone Allsky installation.</p>\n\t\t\t\t' + old)
 p.write_text(s)
 

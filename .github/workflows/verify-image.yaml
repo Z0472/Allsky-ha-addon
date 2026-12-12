@@ -4,7 +4,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/verify-image.yaml'
-      - 'allsky_runtime/config.yaml'
+      - 'allsky_runtime/**'
+      - 'repository.yaml'
+      - 'LICENSE'
+      - 'SOURCE-MANIFEST.sha256'
+      - 'tools/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,12 +16,34 @@ jobs:
   verify:
     runs-on: ubuntu-24.04-arm
     env:
-      RELEASE_VERSION: "0.0.45"
-      EXPECTED_DIGEST: sha256:f77a0fa1d0b87125e0b0c8910988f7fe9b12294cdf08d18d2255e5921ce7e3b6
+      RELEASE_VERSION: "1.0.0"
+      EXPECTED_DIGEST: sha256:c963a14876bc5e1ee9b0f49a2d5d57d9e5458adbe3cbc6e6c36c513ab3da67f9
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify the public sources and app manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --strict --check SOURCE-MANIFEST.sha256
+          manifest=allsky_runtime/config.yaml
+          grep -Fxq "version: \"$RELEASE_VERSION\"" "$manifest"
+          grep -Fxq 'image: ghcr.io/z0472/allsky-ha-addon-{arch}' "$manifest"
+          grep -Fxq 'stage: stable' "$manifest"
+          grep -Fxq 'name: Allsky for HA' "$manifest"
+          grep -Fxq 'panel_title: Allsky for HA' "$manifest"
+          grep -Fxq 'slug: allsky_runtime' "$manifest"
+          git ls-files -- LICENSE repository.yaml allsky_runtime | LC_ALL=C sort > "$RUNNER_TEMP/expected-files"
+          cut -c 67- SOURCE-MANIFEST.sha256 | LC_ALL=C sort > "$RUNNER_TEMP/listed-files"
+          diff -u "$RUNNER_TEMP/expected-files" "$RUNNER_TEMP/listed-files"
+      - name: Check the optional HAOS helper offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh -n tools/haos-imx477.sh
+          python3 -B tools/test_haos_imx477.py
+          grep -Fq "$(cd tools && sha256sum haos-imx477.sh)" tools/README.md
       - name: Pull public image without credentials
         shell: bash
         run: |
@@ -57,6 +83,9 @@ jobs:
           '
           docker run --rm --network none --workdir /opt/ha-web --entrypoint python3 "$image" -c 'from activation import coordinates, native_coordinates; assert coordinates("49.5N", "16.25W") == (49.5, -16.25); assert native_coordinates(49.5, -16.25) == ("49.5N", "16.25W")'
           docker run --rm --network none --workdir /opt/ha-web --entrypoint python3 "$image" -c 'from camera_inventory import rpi_listing_choices; assert rpi_listing_choices("No cameras available!") == []; assert rpi_listing_choices("0 : imx477 [4056x3040 12-bit RGGB] (/synthetic-ci/imx477)") == [{"number": 0, "type": "RPi", "model": "HQ"}]'
-          for file in telemetry.php dashboard.php dashboard.js; do
+          for file in index.php telemetry.php dashboard.php dashboard.js camera_switch.php setup.php; do
             docker run --rm --network none --read-only --entrypoint cat "$image" "/opt/ha-web/public/$file" | cmp "allsky_runtime/$file" -
+          done
+          for file in native_camera.py camera_inventory.py supervisor.py native-prepend.php patch-runtime.py; do
+            docker run --rm --network none --read-only --entrypoint cat "$image" "/opt/ha-web/$file" | cmp "allsky_runtime/$file" -
           done

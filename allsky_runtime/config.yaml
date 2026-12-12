@@ -1,9 +1,9 @@
-name: Allsky runtime preview
-version: "0.0.45"
+name: Allsky for HA
+version: "1.0.0"
 slug: allsky_runtime
 url: https://github.com/Z0472/Allsky-ha-addon
-description: Experimental USB ZWO and HQ/IMX477 capture with camera gain and image mean in Control Deck
-stage: experimental
+description: Unofficial Allsky integration for USB ZWO ASI and Raspberry Pi HQ (IMX477), one active camera at a time
+stage: stable
 arch:
   - aarch64
 startup: application
@@ -16,6 +16,7 @@ ports:
   8100/tcp: null
 ports_description:
   8100/tcp: Read-only presentation (trusted reverse proxy only)
+panel_title: Allsky for HA
 panel_admin: true
 panel_icon: mdi:weather-night
 usb: true
